@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atípica</title>
-<script>try{window.ATIPICA_INVITADA=localStorage.getItem('atipica.modo')==='invitada'}catch{window.ATIPICA_INVITADA=false}if(window.ATIPICA_INVITADA)document.documentElement.classList.add('inv')</script>
+<script>try{window.ATIPICA_INVITADA=localStorage.getItem('atipica.modo')==='invitada'}catch{window.ATIPICA_INVITADA=false}if(window.ATIPICA_INVITADA)document.documentElement.classList.add('inv');try{const t=localStorage.getItem('atipica.tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#2a1a12">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -48,7 +48,7 @@ button{cursor:pointer}
 <div id="login" hidden><div class="wrap">
   <svg viewBox="30 30 140 140" width="72" height="72" aria-hidden="true"><circle cx="70" cy="72" r="27" fill="#fdf5ea"/><circle cx="70" cy="132" r="27" fill="#fdf5ea"/><circle cx="130" cy="132" r="27" fill="#fdf5ea"/><g transform="rotate(-13 130 70)"><rect x="104" y="44" width="52" height="52" rx="10" fill="#f38a33"/><path d="M118 84 L130 57 L142 84 M123 76 H137" fill="none" stroke="#2a1a12" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
   <h1><span class="vh">Atípica</span><span class="wm" aria-hidden="true">At<span class="ii">ı<b></b></span>pica</span></h1>
-  <p>Herramientas para el día a día de mujeres neurodivergentes. Sin rodeos.</p>
+  <p>Ayuda práctica para el día a día de mujeres neurodivergentes.</p>
   <div id="lchoice">
     <button class="main" type="button" id="lguest">Probar Atípica</button>
     <p style="font-size:14px;margin-top:0">Sin registro. Tus tareas se guardan solo en este dispositivo. Lo que escribas para pedir ayuda a la IA se envía a una IA (Claude, de Anthropic) para responderte; no lo guardamos.</p>
@@ -155,9 +155,9 @@ button{cursor:pointer}
   <div class="wrap norm">
     <div class="res" id="hoy-imp" style="margin-top:18px"><h4>Tus tareas de invitada</h4><p class="txt imp-t"></p><div class="acts"><button class="btn pri imp-si">Pasarlas a mi cuenta</button><button class="btn ghost" id="imp-no">Ahora no</button></div><div class="msg imp-m" role="status"></div></div>
     <div class="tools">
-      <button class="tool t-com" data-go="mensajes"><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></i><b>Comunicar</b><span>Entender y escribir mensajes.</span></button>
-      <button class="tool t-des" data-go="tareas"><i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></i><b>Desbloquear</b><span>Empezar y organizar tareas.</span></button>
-      <button class="tool t-reg" data-go="regular"><i><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i><b>Regular</b><span>Para cuando todo es demasiado.</span></button>
+      <button class="tool t-com" data-go="mensajes"><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></i><b>Expresarme</b><span>Entender y escribir mensajes.</span></button>
+      <button class="tool t-des" data-go="tareas"><i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></i><b>Organizarme</b><span>Empezar y organizar tareas.</span></button>
+      <button class="tool t-reg" data-go="regular"><i><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i><b>Regularme</b><span>Para cuando todo es demasiado.</span></button>
       <button class="tool t-con" data-go="ciclo"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16"/></svg></i><b>Conocerme</b><span>Tu ciclo y tus patrones.</span></button>
     </div>
     <div class="start">
@@ -222,7 +222,7 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
 .scripts b{display:block}.scripts span{font-size:15px;color:var(--mut)}
 </style>
 <section class="view" id="v-mensajes">
-  <div class="bar"><div class="wrap"><h2>Comunicar</h2><p>Escribe a tu manera. Te digo cómo puede sonar, y decides tú.</p></div></div>
+  <div class="bar"><div class="wrap"><h2>Expresarme</h2><p>Escribe a tu manera. Te digo cómo puede sonar, y decides tú.</p></div></div>
   <div class="wrap">
     <div class="seg" role="tablist" data-group="msg">
       <button data-tab="decir" role="tab">Decir</button>
@@ -322,7 +322,7 @@ details.bk summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;a
 #hoy-tasks h3.sec{margin:6px 0 0}
 </style>
 <section class="view" id="v-tareas">
-  <div class="bar"><div class="wrap"><h2>Desbloquear</h2><p>Un paso cada vez. Sin rachas y sin culpa.</p><span class="status" id="t-status">Guardado solo en este dispositivo</span></div></div>
+  <div class="bar"><div class="wrap"><h2>Organizarme</h2><p>Para cuando no sabes por dónde empezar.</p><span class="status" id="t-status">Guardado solo en este dispositivo</span></div></div>
   <div class="wrap">
     <div class="seg" role="tablist" data-group="tar">
       <button data-tab="capturar" role="tab">Capturar</button>
@@ -389,7 +389,7 @@ details.bk summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;a
 input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px}
 </style>
 <section class="view" id="v-ciclo">
-  <div class="bar"><div class="wrap"><h2>Conocerme</h2><p>Tu ciclo, con un toque cuando pasa algo. Nada más.</p></div></div>
+  <div class="bar"><div class="wrap"><h2>Conocerme</h2><p>Tu ciclo puede cambiar tu energía, tu sensibilidad y tu concentración.</p></div></div>
   <div class="wrap">
     <div class="res" id="c-inv" style="margin-top:20px"><h4>El registro del ciclo necesita una cuenta</h4><p class="txt">Son datos de salud, así que solo los guardamos en una cuenta protegida: nunca en el dispositivo ni sin registro. Crear una cuenta es gratis y solo necesitas tu email.</p><div class="acts"><button class="btn pri" id="c-inv-crear">Crear cuenta gratuita</button></div></div>
     <div class="seg" role="tablist" data-group="cic">
@@ -426,7 +426,7 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
   </div>
 </section>
 <section class="view" id="v-regular">
-  <div class="bar"><div class="wrap"><h2>Regular</h2><p>Para cuando todo es demasiado.</p></div></div>
+  <div class="bar"><div class="wrap"><h2>Regularme</h2><p>Para cuando todo es demasiado.</p></div></div>
   <div class="wrap">
     <div class="rg-opts" id="rg-opts">
       <button class="rg-opt o1" data-rg="estimulo"><i><svg viewBox="0 0 24 24"><path d="M3 12h2l2-6 3 12 3-9 2 5 2-2h4"/></svg></i>Hay demasiado estímulo</button>
@@ -492,9 +492,11 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
     <div class="res" id="acc-cuenta"><p class="txt">Has entrado como <b id="acc-mail"></b></p><div class="acts"><button class="btn ghost" id="acc-out">Cerrar sesión</button></div></div>
     <div class="res" id="acc-inv"><p class="txt">Estás usando Atípica como invitada. Tus tareas se guardan solo en este dispositivo: pueden perderse si borras los datos del navegador, y no las verás si cambias de dispositivo.
 Con una cuenta gratuita tienes 20 ayudas de IA al día, tus datos se guardan protegidos y puedes registrar tu ciclo en Conocerme.</p><div class="acts"><button class="btn pri" id="inv-crear">Crear cuenta gratuita</button><button class="btn ghost" id="inv-salir">Salir del modo invitada</button></div><div class="confirm" id="inv-conf" hidden>Al salir se borrarán de este dispositivo las tareas que has creado como invitada. ¿Seguro?<div class="acts"><button class="btn pri" id="inv-si">Sí, salir</button><button class="btn" id="inv-no">Cancelar</button></div></div></div>
+    <h3 class="sec">Aspecto</h3>
+    <div class="res"><p class="txt" id="tema-l">Colores de la app</p><div class="chips" id="tema" role="radiogroup" aria-labelledby="tema-l"></div></div>
     <h3 class="sec">Privacidad</h3>
     <div class="res"><p class="txt">Tus tareas, tu ciclo y tus síntomas se guardan en tu cuenta, en servidores en Europa, y solo puedes verlos tú.
-Cuando pides ayuda a la IA (en Comunicar, Desbloquear, Regular o «¿No sabes por dónde empezar?»), el texto que escribes se envía a Claude, de Anthropic, para preparar la respuesta. La app no lo guarda. Lo que escribes en «Tengo la cabeza llena» tampoco se guarda: solo lo que tú decidas convertir en tarea.
+Cuando pides ayuda a la IA (en Expresarme, Organizarme, Regularme o «¿No sabes por dónde empezar?»), el texto que escribes se envía a Claude, de Anthropic, para preparar la respuesta. La app no lo guarda. Lo que escribes en «Tengo la cabeza llena» tampoco se guarda: solo lo que tú decidas convertir en tarea.
 Los datos de tu ciclo nunca se envían a la IA.</p></div>
     <h3 class="sec">Mis datos</h3>
     <div class="res" id="perf-imp" style="margin-bottom:12px"><h4>Tareas de invitada en este dispositivo</h4><p class="txt imp-t"></p><div class="acts"><button class="btn pri imp-si">Pasarlas a mi cuenta</button></div><div class="msg imp-m" role="status"></div></div>
@@ -551,9 +553,9 @@ nav.bottom button.on{color:light-dark(#a24f12,var(--coral))}
 </style>
 <nav class="bottom" aria-label="Herramientas"><div>
   <button data-nav="hoy"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>Inicio</button>
-  <button data-nav="mensajes"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Comunicar</button>
-  <button data-nav="tareas"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>Desbloquear</button>
-  <button data-nav="regular"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Regular</button>
+  <button data-nav="mensajes"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Expresarme</button>
+  <button data-nav="tareas"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>Organizarme</button>
+  <button data-nav="regular"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Regularme</button>
   <button data-nav="ciclo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16"/></svg>Conocerme</button>
 </div></nav>
 
@@ -600,7 +602,7 @@ document.getElementById('lform').addEventListener('submit',async e=>{
 });
 document.getElementById('acc-out').addEventListener('click',async()=>{
   try{await sb.auth.signOut()}catch{}
-  try{Object.keys(localStorage).filter(k=>k.startsWith('atipica.')&&!k.startsWith('atipica.invitada.')).forEach(k=>localStorage.removeItem(k))}catch{}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('atipica.')&&!k.startsWith('atipica.invitada.')&&k!=='atipica.tema').forEach(k=>localStorage.removeItem(k))}catch{}
   location.reload();
 });
 const listOf=p=>{const m=String(p).match(/^data\/users\/[^/]+(?:\/lists\/(\w+))?$/);return m?(m[1]||'tareas'):null};
@@ -1274,7 +1276,7 @@ $('#batt-top').onclick=()=>setCalm(true);$('#calm-off').onclick=()=>setCalm(fals
 document.documentElement.classList.toggle('calm',calmOn());
 renderCalm();renderCiclo();
 
-/* Regular: ayuda inmediata sin IA y, si se pide, ampliación con IA */
+/* Regularme: ayuda inmediata sin IA y, si se pide, ampliación con IA */
 const RIESGO=/suicid|quitarme la vida|quitarse la vida|matarme|no quiero (seguir )?vivir|ganas de morir|quiero morir(me)?|hacerme da[ñn]o|autolesi|cortarme las venas|mejor muerta|desaparecer del mundo/i;
 const SAFE_TXT='Si estás pensando en hacerte daño o en quitarte la vida, no tienes que pasarlo sola.';
 function showSafe(box){
@@ -1350,7 +1352,7 @@ $('#rg-n-go').onclick=()=>{
     const pe=r.puede_esperar||[];
     if(pe.length){
       const d=listCard('Puede esperar',pe),a=el('div','acts'),bm=el('div','msg');bm.setAttribute('role','status');
-      a.append(btn('Guardarlo para otro día','',()=>{pe.forEach(x=>newTask(x));render();bm.textContent=pe.length===1?'Guardado en Desbloquear.':`Guardadas ${pe.length} tareas en Desbloquear.`;a.remove()}));
+      a.append(btn('Guardarlo para otro día','',()=>{pe.forEach(x=>newTask(x));render();bm.textContent=pe.length===1?'Guardado en Organizarme.':`Guardadas ${pe.length} tareas en Organizarme.`;a.remove()}));
       d.append(a,bm);out.append(d);
     }
     if(r.descanso)out.append(card('Para descansar',r.descanso));
@@ -1363,7 +1365,7 @@ function oneThing(box,title,step){
   const d=el('article','res');d.append(el('h4','',step?'Céntrate solo en esto':'Esto primero'),el('p','txt',title));
   if(step)d.append(el('p','small','Primer paso: '+step));
   const a=el('div','acts'),m=el('div','msg');m.setAttribute('role','status');
-  a.append(btn('Guardar como tarea para hoy','pri',()=>{const t=paraHoy(title);if(step&&!t.steps.length){t.steps=[{id:nid(),text:step.slice(0,200),done:false}];persist(t);render()}m.textContent='Guardada en Desbloquear. Lo demás puede quedarse aquí fuera.';a.replaceChildren(btn('Ir a Desbloquear','',()=>{setTab('tar','hacer');go('tareas')}))}));
+  a.append(btn('Guardar como tarea para hoy','pri',()=>{const t=paraHoy(title);if(step&&!t.steps.length){t.steps=[{id:nid(),text:step.slice(0,200),done:false}];persist(t);render()}m.textContent='Guardada en Organizarme. Lo demás puede quedarse aquí fuera.';a.replaceChildren(btn('Ir a Organizarme','',()=>{setTab('tar','hacer');go('tareas')}))}));
   d.append(a,m);box.append(d);
 }
 $('#rg-c-go').onclick=()=>{
@@ -1393,18 +1395,18 @@ $('#rg-c-yo').onclick=()=>{
 
 /* ¿No sabes por dónde empezar? */
 const DEST_H={
-  comunicar_decir:['Comunicar','Te ayudo a escribir lo que quieres decir.',()=>{setTab('msg','decir');go('mensajes')}],
-  comunicar_entender:['Comunicar','Te ayudo a entender un mensaje que te han mandado.',()=>{setTab('msg','entender');go('mensajes')}],
-  comunicar_preparar:['Comunicar','Tienes guiones para preparar conversaciones difíciles.',()=>{setTab('msg','guiones');go('mensajes')}],
-  desbloquear:['Desbloquear','Lo anotamos y lo dividimos en pasos pequeños.',(r)=>{setTab('tar','capturar');go('tareas');if(r?.tarea){const f=$('#t-new');f.value=r.tarea.slice(0,200);f.dispatchEvent(new Event('input',{bubbles:true}))}}],
-  regular_estimulo:['Regular','Hay demasiado estímulo.',()=>{go('regular');rgShow('estimulo')}],
-  regular_energia:['Regular','No tengo energía.',()=>{go('regular');rgShow('energia')}],
-  regular_cabeza:['Regular','Tengo la cabeza llena.',(r,txt)=>{go('regular');rgShow('cabeza');const f=$('#rg-c-txt');if(!f.value.trim())f.value=txt}],
+  comunicar_decir:['Expresarme','Te ayudo a escribir lo que quieres decir.',()=>{setTab('msg','decir');go('mensajes')}],
+  comunicar_entender:['Expresarme','Te ayudo a entender un mensaje que te han mandado.',()=>{setTab('msg','entender');go('mensajes')}],
+  comunicar_preparar:['Expresarme','Tienes guiones para preparar conversaciones difíciles.',()=>{setTab('msg','guiones');go('mensajes')}],
+  desbloquear:['Organizarme','Lo anotamos y lo dividimos en pasos pequeños.',(r)=>{setTab('tar','capturar');go('tareas');if(r?.tarea){const f=$('#t-new');f.value=r.tarea.slice(0,200);f.dispatchEvent(new Event('input',{bubbles:true}))}}],
+  regular_estimulo:['Regularme','Hay demasiado estímulo.',()=>{go('regular');rgShow('estimulo')}],
+  regular_energia:['Regularme','No tengo energía.',()=>{go('regular');rgShow('energia')}],
+  regular_cabeza:['Regularme','Tengo la cabeza llena.',(r,txt)=>{go('regular');rgShow('cabeza');const f=$('#rg-c-txt');if(!f.value.trim())f.value=txt}],
   conocerme:['Conocerme','Tu ciclo y lo que vas notando.',()=>{setTab('cic','registro');go('ciclo')}]
 };
 function hOptions(out){
   const w=el('div','rg-list');
-  [['comunicar_decir','Comunicar'],['desbloquear','Desbloquear'],['regular_estimulo','Regular'],['conocerme','Conocerme']].forEach(([k,n])=>w.append(btn(n,'',()=>DEST_H[k][2](null,$('#h-q').value.trim()))));
+  [['comunicar_decir','Expresarme'],['desbloquear','Organizarme'],['regular_estimulo','Regularme'],['conocerme','Conocerme']].forEach(([k,n])=>w.append(btn(n,'',()=>DEST_H[k][2](null,$('#h-q').value.trim()))));
   out.append(w);
 }
 $('#h-go').onclick=()=>{
@@ -1422,6 +1424,19 @@ $('#h-go').onclick=()=>{
     const a=el('div','acts');a.append(btn('Ir a '+d[0],'pri',()=>d[2](r,t)));c.append(a);out.append(c);
   }).catch(e=>{setErr(m,e);m.append(' Mientras, elige por dónde empezar:');hOptions(out)}).finally(()=>{b.disabled=false});
 };
+
+/* Aspecto: automático, claro u oscuro (se guarda solo en este dispositivo) */
+(()=>{
+  const OPC=[['auto','Como el móvil'],['light','Claro'],['dark','Oscuro']];
+  let cur='auto';try{cur=localStorage.getItem('atipica.tema')||'auto'}catch{}
+  const box=$('#tema');
+  box.innerHTML=OPC.map(([v,l])=>`<label class="chip"><input type="radio" name="tema" value="${v}"${v===cur?' checked':''}><span>${l}</span></label>`).join('');
+  box.querySelectorAll('input').forEach(i=>i.onchange=()=>{
+    const v=i.value,r=document.documentElement;
+    if(v==='auto')delete r.dataset.theme;else r.dataset.theme=v;
+    try{v==='auto'?localStorage.removeItem('atipica.tema'):localStorage.setItem('atipica.tema',v)}catch{}
+  });
+})();
 
 /* dictado */
 let dict=null,target=null,live=false;
