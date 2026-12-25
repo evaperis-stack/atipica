@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Atípica">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Nunito:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ede2d3,#160d08);--ink:light-dark(#2a1a12,#f1e6dc);--mut:light-dark(#66554a,#bca999);--berry:light-dark(#2a1a12,#2e1d14);--coral:#f38a33;--lila:light-dark(#e3d2c0,#2c1f17);--card:light-dark(#f6ecdf,#21150e);--line:light-dark(#d4c1ae,#403026)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -31,6 +31,8 @@ button{cursor:pointer}
 #login{position:fixed;inset:0;z-index:50;background:var(--berry);color:#fdf5ea;overflow:auto;padding:calc(40px + env(safe-area-inset-top)) 0 40px}
 #login[hidden]{display:none}
 #login h1{font-size:44px;margin:18px 0 8px}
+.wm{font-family:Nunito,Archivo,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}.wm .ii{position:relative}.wm .ii b{position:absolute;left:50%;top:.14em;width:.1em;height:.23em;background:#f38a33;border-radius:.05em;transform:translateX(-30%) rotate(22deg)}.brand .wm{font-size:21px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #login p{color:#dccbbd}
 #login label{display:block;font-weight:600;margin:24px 0 8px}
 #login input{width:100%;font-size:16px;padding:12px 14px;border-radius:8px;border:0;background:#f6ecdf;color:#2a1a12;min-height:48px}
@@ -44,8 +46,8 @@ button{cursor:pointer}
 .acc{font-size:14px;color:var(--mut);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 24px}
 </style>
 <div id="login" hidden><div class="wrap">
-  <svg viewBox="30 30 140 140" width="72" height="72" aria-hidden="true"><circle cx="70" cy="72" r="27" fill="#fdf5ea"/><circle cx="70" cy="132" r="27" fill="#fdf5ea"/><circle cx="130" cy="132" r="27" fill="#fdf5ea"/><rect x="104" y="44" width="52" height="52" rx="10" fill="#f38a33" transform="rotate(-13 130 70)"/></svg>
-  <h1>Atípica</h1>
+  <svg viewBox="30 30 140 140" width="72" height="72" aria-hidden="true"><circle cx="70" cy="72" r="27" fill="#fdf5ea"/><circle cx="70" cy="132" r="27" fill="#fdf5ea"/><circle cx="130" cy="132" r="27" fill="#fdf5ea"/><g transform="rotate(-13 130 70)"><rect x="104" y="44" width="52" height="52" rx="10" fill="#f38a33"/><path d="M118 84 L130 57 L142 84 M123 76 H137" fill="none" stroke="#2a1a12" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+  <h1><span class="vh">Atípica</span><span class="wm" aria-hidden="true">At<span class="ii">ı<b></b></span>pica</span></h1>
   <p>Herramientas para el día a día de mujeres neurodivergentes. Sin rodeos.</p>
   <div id="lchoice">
     <button class="main" type="button" id="lguest">Probar Atípica</button>
@@ -92,7 +94,7 @@ button{cursor:pointer}
 .tb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#hoy" aria-label="Atípica, ir a Inicio"><svg viewBox="30 30 140 140" aria-hidden="true"><circle cx="70" cy="72" r="27" fill="#fdf5ea"/><circle cx="70" cy="132" r="27" fill="#fdf5ea"/><circle cx="130" cy="132" r="27" fill="#fdf5ea"/><rect x="104" y="44" width="52" height="52" rx="10" fill="#f38a33" transform="rotate(-13 130 70)"/></svg>Atípica</a>
+  <a class="brand" href="#hoy" aria-label="Atípica, ir a Inicio"><svg viewBox="30 30 140 140" aria-hidden="true"><circle cx="70" cy="72" r="27" fill="#fdf5ea"/><circle cx="70" cy="132" r="27" fill="#fdf5ea"/><circle cx="130" cy="132" r="27" fill="#fdf5ea"/><g transform="rotate(-13 130 70)"><rect x="104" y="44" width="52" height="52" rx="10" fill="#f38a33"/><path d="M118 84 L130 57 L142 84 M123 76 H137" fill="none" stroke="#2a1a12" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span class="wm" aria-hidden="true">At<span class="ii">ı<b></b></span>pica</span></a>
   <div class="tb">
     <button id="batt-top" aria-label="Batería baja"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M6 10v4"/></svg></button>
     <button id="prof-btn" aria-label="Perfil y ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
