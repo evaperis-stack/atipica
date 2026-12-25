@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atípica</title>
+<script>try{window.ATIPICA_INVITADA=localStorage.getItem('atipica.modo')==='invitada'}catch{window.ATIPICA_INVITADA=false}if(window.ATIPICA_INVITADA)document.documentElement.classList.add('inv')</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#2a1a12">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Atípica">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ede2d3,#160d08);--ink:light-dark(#2a1a12,#f1e6dc);--mut:light-dark(#66554a,#bca999);--berry:light-dark(#2a1a12,#2e1d14);--coral:#f38a33;--lila:light-dark(#e3d2c0,#2c1f17);--card:light-dark(#f6ecdf,#21150e);--line:light-dark(#d4c1ae,#403026)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#login{position:fixed;inset:0;z-index:50;background:var(--berry);color:#fdf5ea;overflow:auto;padding:calc(40px + env(safe-area-inset-top)) 0 40px}
+#login[hidden]{display:none}
+#login h1{font-size:44px;margin:18px 0 8px}
+#login p{color:#dccbbd}
+#login label{display:block;font-weight:600;margin:24px 0 8px}
+#login input{width:100%;font-size:16px;padding:12px 14px;border-radius:8px;border:0;background:#f6ecdf;color:#2a1a12;min-height:48px}
+#login .lmsg{color:#fdf5ea;font-weight:600}
+#login form[hidden],#login [hidden]{display:none}
+:root.inv #hoy-ciclo{display:none}
+#c-inv,#acc-inv,#hoy-imp,#perf-imp{display:none}
+:root.inv #c-inv,:root.inv #acc-inv{display:block}
+:root.inv #v-ciclo .seg,:root.inv #v-ciclo .panel,:root.inv #v-ciclo p.small,:root.inv #acc-cuenta{display:none}
+#hoy-imp.on,#perf-imp.on{display:block}
+.acc{font-size:14px;color:var(--mut);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 24px}
+</style>
+<div id="login" hidden><div class="wrap">
+  <svg viewBox="30 30 140 140" width="72" height="72" aria-hidden="true"><circle cx="70" cy="72" r="27" fill="#fdf5ea"/><circle cx="70" cy="132" r="27" fill="#fdf5ea"/><circle cx="130" cy="132" r="27" fill="#fdf5ea"/><rect x="104" y="44" width="52" height="52" rx="10" fill="#f38a33" transform="rotate(-13 130 70)"/></svg>
+  <h1>Atípica</h1>
+  <p>Herramientas para el día a día de mujeres neurodivergentes. Sin rodeos.</p>
+  <div id="lchoice">
+    <button class="main" type="button" id="lguest">Probar Atípica</button>
+    <p style="font-size:14px;margin-top:0">Sin registro. Tus tareas se guardan solo en este dispositivo. Lo que escribas para pedir ayuda a la IA se envía a una IA (Claude, de Anthropic) para responderte; no lo guardamos.</p>
+    <button class="btn" type="button" id="lhave" style="width:100%">Ya tengo una cuenta</button>
+  </div>
+  <form id="lform" novalidate hidden>
+    <p id="lformt" style="margin:24px 0 0;color:#fdf5ea;font-weight:600">Entra con tu email</p>
+    <label for="lmail">Tu email</label>
+    <input type="email" id="lmail" autocomplete="email" placeholder="tu@email.com">
+    <button class="main" type="submit" id="lbtn">Envíame el enlace para entrar</button>
+  </form>
+  <p class="lmsg" id="lmsg" role="status"></p>
+  <p style="font-size:14px" id="lnote" hidden>Sin contraseñas: te llega un enlace al correo y entras con un toque. Si no tienes cuenta, se crea sola y es gratis. Ábrelo en este mismo dispositivo.</p>
+  <button class="btn ghost" type="button" id="lback" hidden style="color:#fdf5ea;border-color:#fdf5ea55">Volver</button>
+</div></div>
+
+<style>
+.view{display:none}.view.on{display:block}
+.hero{background:var(--berry);color:#fdf5ea;padding:10px 0 30px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:10px;align-items:center}
+.hero h1{font-size:clamp(36px,9vw,52px)}
+.hero p{margin:12px 0 0;font-size:17px;color:#dccbbd}
+.hero svg{width:100%;height:auto;max-height:220px;padding:6px}
+.hello{font-size:24px;margin:26px 0 14px}
+.cards{display:grid;gap:12px}
+.go{display:flex;gap:14px;align-items:center;text-align:start;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:16px;min-height:76px}
+.go b{display:block;font-size:18px}.go span{color:var(--mut);font-size:15px}
+.go i{flex:none;width:46px;height:46px;border-radius:8px;background:var(--lila);display:grid;place-items:center}
+.go i svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme=dark] .go i svg{stroke:#f6a664}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .go i svg{stroke:#f6a664}}
+.go.soon{opacity:.7}
+.tag{display:inline-block;font-size:13px;font-weight:700;background:var(--lila);border-radius:99px;padding:2px 10px;margin-top:4px}
+.small{font-size:14px;color:var(--mut);margin:20px 0}
+</style>
+<style>
+.top{position:sticky;top:0;z-index:6;background:var(--berry);color:#fdf5ea;padding:calc(8px + env(safe-area-inset-top)) 0 8px}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;gap:8px;align-items:center;color:inherit;text-decoration:none;font:700 18px Archivo,system-ui,sans-serif;min-height:44px}
+.brand svg{width:26px;height:26px}
+.tb{display:flex;gap:8px}
+.tb button{width:44px;height:44px;border-radius:10px;border:0;background:#fdf5ea1a;color:#fdf5ea;display:grid;place-items:center}
+.tb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#hoy" aria-label="Atípica, ir a Inicio"><svg viewBox="30 30 140 140" aria-hidden="true"><circle cx="70" cy="72" r="27" fill="#fdf5ea"/><circle cx="70" cy="132" r="27" fill="#fdf5ea"/><circle cx="130" cy="132" r="27" fill="#fdf5ea"/><rect x="104" y="44" width="52" height="52" rx="10" fill="#f38a33" transform="rotate(-13 130 70)"/></svg>Atípica</a>
+  <div class="tb">
+    <button id="batt-top" aria-label="Batería baja"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M6 10v4"/></svg></button>
+    <button id="prof-btn" aria-label="Perfil y ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+  </div>
+</div></header>
+<style>
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 22px}
+.tool{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;border:0;border-radius:12px;padding:16px 14px 18px;min-height:150px;color:var(--ink)}
+.tool i{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:light-dark(#00000010,#ffffff12);margin-bottom:6px}
+.tool i svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tool b{font-family:Archivo,Inter,sans-serif;font-size:19px}
+.tool span{font-size:14px;line-height:1.35;color:var(--mut)}
+.t-com{background:light-dark(#f4d3b2,#3a2516)}
+.t-des{background:light-dark(#e7d6b5,#2e2615)}
+.t-reg{background:light-dark(#e9c8bd,#3a1f1b)}
+.t-con{background:light-dark(#dccdbb,#2a1f18)}
+.start{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:4px 16px 16px;margin-bottom:18px}
+.start .q{margin-top:14px}
+#h-out:empty,#rg-safe:empty{display:none}
+.rg-opts{display:grid;gap:12px;margin:22px 0}.rg-opts[hidden]{display:none}
+.rg-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:start;border:0;border-radius:12px;padding:18px 16px;min-height:84px;color:var(--ink);font-family:Archivo,Inter,sans-serif;font-size:21px;font-weight:700}
+.rg-opt i{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:light-dark(#00000010,#ffffff12)}
+.rg-opt i svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rg-opt.o1{background:light-dark(#e9c8bd,#3a1f1b)}.rg-opt.o2{background:light-dark(#e7d6b5,#2e2615)}.rg-opt.o3{background:light-dark(#f4d3b2,#3a2516)}
+.rg-p{display:none;padding-top:18px}.rg-p.on{display:block}
+.rg-back{background:none;border:0;color:var(--mut);font-weight:700;padding:8px 0;min-height:44px}
+.rg-p h3{font-size:24px;margin:4px 0 14px}
+.rg-list{display:grid;gap:10px;margin:12px 0}
+.rg-more{margin-top:18px}
+.safe{background:light-dark(#f4d3b2,#3a2516);border-radius:12px;padding:14px 16px;margin:14px 0}
+.safe a{color:inherit;font-weight:700}
+.rg-l h4{margin:14px 0 6px}
+.rg-l ul{margin:0;padding-inline-start:20px}.rg-l li{margin:4px 0}
+</style>
+<main>
+<section class="view" id="v-hoy">
+<style>
+#calm{display:none;padding:16px 0 10px}
+:root.calm #calm{display:block}
+:root.calm #v-hoy .hero,:root.calm #v-hoy .norm{display:none}
+:root.calm{--bg:#110a06;--ink:#d6c9bd;--mut:#a29283;--berry:#170e09;--coral:#a8714c;--lila:#231811;--card:#1a110c;--line:#30241b;color-scheme:dark}
+:root.calm body{font-size:19px}
+:root.calm *,:root.calm *::before,:root.calm *::after{animation:none!important;transition:none!important}
+.calm-t{font-size:36px}.calm-s{color:var(--mut);margin:8px 0 0}
+#calm-msgs,#calm-task{display:grid;gap:10px}
+.batt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--lila);border:0;border-radius:10px;padding:14px 16px;min-height:60px;margin:22px 0 12px}
+.batt svg{width:30px;height:30px;flex:none;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round}
+.batt b{display:block}.batt span{font-size:14px;color:var(--mut)}
+#hoy-ciclo:empty{display:none}#hoy-ciclo{margin-bottom:12px}
+</style>
+<div id="calm"><div class="wrap">
+  <h2 class="calm-t">Batería baja</h2>
+  <p class="calm-s">Hoy, solo lo mínimo. Si puedes, baja el brillo y silencia las notificaciones.</p>
+  <h3 class="sec">Solo esto</h3><div id="calm-task"></div>
+  <h3 class="sec">Si necesitas cancelar o pedir tiempo</h3><div id="calm-msgs"></div>
+  <button class="btn" id="calm-off" style="width:100%;margin-top:24px">Salir del modo batería baja</button>
+</div></div>
+  <div class="wrap norm">
+    <div class="res" id="hoy-imp" style="margin-top:18px"><h4>Tus tareas de invitada</h4><p class="txt imp-t"></p><div class="acts"><button class="btn pri imp-si">Pasarlas a mi cuenta</button><button class="btn ghost" id="imp-no">Ahora no</button></div><div class="msg imp-m" role="status"></div></div>
+    <div class="tools">
+      <button class="tool t-com" data-go="mensajes"><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></i><b>Comunicar</b><span>Entender y escribir mensajes.</span></button>
+      <button class="tool t-des" data-go="tareas"><i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></i><b>Desbloquear</b><span>Empezar y organizar tareas.</span></button>
+      <button class="tool t-reg" data-go="regular"><i><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i><b>Regular</b><span>Para cuando todo es demasiado.</span></button>
+      <button class="tool t-con" data-go="ciclo"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16"/></svg></i><b>Conocerme</b><span>Tu ciclo y tus patrones.</span></button>
+    </div>
+    <div class="start">
+      <label class="q" for="h-q">¿No sabes por dónde empezar? <small>Cuéntalo como te salga y te digo qué te puede ayudar.</small></label>
+      <div class="field">
+        <textarea id="h-q" rows="2" placeholder="Ej.: tengo mil cosas pendientes y no puedo con nada"></textarea>
+        <button class="mic" data-for="h-q" hidden aria-label="Dictar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+      <p class="partial" id="h-q-p"></p>
+      <button class="btn pri" id="h-go">Orientarme</button>
+      <div class="msg" id="h-msg" role="status"></div>
+      <div id="h-out"></div>
+    </div>
+    <p class="meta" id="hoy-ia" style="margin:0 0 12px"></p>
+    <div id="hoy-ciclo"></div>
+    <div id="hoy-tasks"></div>
+    <p class="small"><a href="#perfil" id="hoy-apoya" style="color:inherit">¿Te ayuda Atípica? Ayúdame a mantenerla</a></p>
+  </div>
+</section>
+
+<style>
+.bar{background:var(--berry);color:#fdf5ea;padding:8px 0 16px}
+.bar h2{font-size:30px}.bar p{margin:6px 0 0;color:#dccbbd;font-size:15px}
+.seg{display:flex;gap:6px;background:var(--lila);border-radius:99px;padding:5px;margin:18px 0}
+.seg button{flex:1;border:0;background:none;border-radius:99px;min-height:44px;font-weight:700;font-size:15px;color:var(--mut);padding:0 4px}
+.seg[data-group=tar] button{font-size:14px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.panel{display:none}.panel.on{display:block}
+label.q{display:block;font-weight:700;margin:20px 0 8px}
+label.q small{font-weight:400;color:var(--mut)}
+.field{position:relative}
+textarea,input[type=text]{width:100%;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:12px 14px}
+textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
+.mic{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:0;background:var(--lila);display:grid;place-items:center}
+.mic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.mic[hidden]{display:none}
+.mic.live{background:var(--coral);color:#2a1a12}
+.partial{font-size:14px;color:var(--mut);min-height:1em;margin:4px 2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-size:15px}
+.chip input:checked+span{background:var(--coral);border-color:var(--coral);color:#2a1a12;font-weight:600}
+.chip input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.main{width:100%;margin:24px 0 8px;min-height:54px;border:0;border-radius:10px;background:var(--coral);color:#2a1a12;font-weight:700;font-size:18px}
+.main:disabled{opacity:.6}
+.priv{font-size:14px;color:var(--mut);margin:6px 0 0}
+.msg{margin:14px 0;padding:12px 14px;border-radius:8px;background:var(--lila);font-size:15px}
+.msg:empty{display:none}
+.out{display:grid;gap:12px;margin:18px 0 10px}
+.res{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:16px}
+.res h4{margin:0 0 6px;font-size:15px;color:var(--berry)}
+:root[data-theme=dark] .res h4{color:#f6a664}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .res h4{color:#f6a664}}
+.res .txt{margin:0;white-space:pre-wrap}
+.res ul{margin:4px 0 0;padding-inline-start:20px}
+.res li{margin:6px 0}
+.pill{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--lila);margin-inline-start:6px;white-space:nowrap}
+.copy{margin-top:10px;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:none;font-weight:700;font-size:15px}
+.note{background:var(--lila);border-color:transparent}
+.scripts{display:grid;gap:10px;margin:8px 0 20px}
+.scripts button{text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;min-height:60px}
+.scripts b{display:block}.scripts span{font-size:15px;color:var(--mut)}
+</style>
+<section class="view" id="v-mensajes">
+  <div class="bar"><div class="wrap"><h2>Comunicar</h2><p>Escribe a tu manera. Te digo cómo puede sonar, y decides tú.</p></div></div>
+  <div class="wrap">
+    <div class="seg" role="tablist" data-group="msg">
+      <button data-tab="decir" role="tab">Decir</button>
+      <button data-tab="entender" role="tab">Entender</button>
+      <button data-tab="guiones" role="tab">Guiones</button>
+    </div>
+
+    <div class="panel" id="p-decir" data-group="msg">
+      <label class="q" for="d-texto">Escríbelo a tu manera <small>Tal cual lo mandarías. Si aún no sabes cómo, escribe lo que quieres decir.</small></label>
+      <div class="field">
+        <textarea id="d-texto" placeholder="Ej.: El jueves no me puedo quedar más tarde."></textarea>
+        <button class="mic" data-for="d-texto" hidden aria-label="Dictar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+      <p class="partial" id="d-texto-p"></p>
+      <label class="q">¿A quién?</label>
+      <div class="chips" id="d-dest"></div>
+      <label class="q" for="d-rel">Algo más sobre esa persona <small>(opcional)</small></label>
+      <input type="text" id="d-rel" placeholder="Ej.: es muy seria, nos conocemos poco">
+      <label class="q">¿Por dónde?</label>
+      <div class="chips" id="d-canal"></div>
+      <label class="q">¿Qué te preocupa? <small>(puedes marcar varias)</small></label>
+      <div class="chips" id="d-preoc"></div>
+      <button class="main" id="d-go">¿Cómo suena?</button>
+      <button class="btn" id="d-ver" style="width:100%">No sé cómo decirlo: dame versiones</button>
+      <p class="priv">Lo que escribes se envía a Claude para preparar la respuesta. La app no lo guarda.</p>
+      <div class="msg" id="d-msg" role="status"></div>
+      <div class="out" id="d-out"></div>
+    </div>
+
+    <div class="panel" id="p-entender" data-group="msg">
+      <label class="q" for="e-texto">Pega el mensaje que has recibido</label>
+      <div class="field">
+        <textarea id="e-texto" placeholder="Ej.: «Vale, como quieras.»"></textarea>
+        <button class="mic" data-for="e-texto" hidden aria-label="Dictar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+      <p class="partial" id="e-texto-p"></p>
+      <label class="q">¿Quién te lo envía?</label>
+      <div class="chips" id="e-dest"></div>
+      <label class="q" for="e-ctx">¿Qué había pasado antes? <small>(opcional)</small></label>
+      <textarea id="e-ctx" style="min-height:90px;padding-inline-end:14px" placeholder="Ej.: le había dicho que no iba a ir a la cena"></textarea>
+      <button class="main" id="e-go">¿Qué querrá decir?</button>
+      <p class="priv">Son posibles lecturas, no certezas. Si sigues con dudas, preguntar directamente también está bien.</p>
+      <div class="msg" id="e-msg" role="status"></div>
+      <div class="out" id="e-out"></div>
+    </div>
+
+    <div class="panel" id="p-guiones" data-group="msg">
+      <p>Elige una situación: te la dejo en «Decir». Completa lo que está entre corchetes y pulsa «No sé cómo decirlo».</p>
+      <div class="scripts" id="g-list"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.soonbox{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:20px;margin:22px 0}
+.soonbox ul{padding-inline-start:20px;margin:10px 0 0}
+</style>
+<style>
+.status{display:inline-block;font-size:13px;margin-top:10px;background:#fdf5ea1f;border-radius:6px;padding:3px 10px;color:#ecdfd3}
+.newt{display:grid;gap:10px;margin:20px 0 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.btn.pri{background:var(--coral);border-color:var(--coral);color:#2a1a12}
+.btn.ghost{background:none}
+.btn:disabled{opacity:.6}
+h3.sec{font-size:20px;margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h3.sec small{font:400 14px Inter,sans-serif;color:var(--mut)}
+.task{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
+.task.today{border-color:var(--coral)}
+.task h4{margin:0;font-size:17px}
+.prog{height:6px;background:var(--lila);border-radius:3px;margin:10px 0 4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--coral)}
+.meta{font-size:14px;color:var(--mut);margin:4px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.steps{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.steps li{display:flex;gap:6px;align-items:center}
+.steps input[type=text]{flex:1;padding:10px 12px}
+.steps li.done input{text-decoration:line-through;color:var(--mut)}
+.ib{width:44px;height:44px;flex:none;border-radius:8px;border:1.5px solid var(--line);background:none;font-size:18px;line-height:1}
+.ib:disabled{opacity:.35}
+.empty{color:var(--mut);font-size:15px;margin:4px 0 8px}
+details.bk{margin:22px 0;font-size:15px;border-top:1.5px solid var(--line);padding-top:6px}
+details.bk summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.confirm{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--lila);font-size:15px}
+.focus{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom))}
+.focus[hidden]{display:none}
+.fx-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fx-step{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:clamp(28px,7vw,40px);line-height:1.15;margin:20px 0 6px;letter-spacing:-.02em}
+.fx-n{color:var(--mut);font-size:15px;margin:24px 0 0}
+.ring{display:grid;place-items:center;margin:18px auto;width:200px;height:200px;position:relative}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring b{font:700 40px Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.presets button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.big{width:100%;min-height:60px;font-size:20px;margin-top:18px}
+#hoy-tasks{display:grid;gap:12px}
+#hoy-tasks h3.sec{margin:6px 0 0}
+</style>
+<section class="view" id="v-tareas">
+  <div class="bar"><div class="wrap"><h2>Desbloquear</h2><p>Un paso cada vez. Sin rachas y sin culpa.</p><span class="status" id="t-status">Guardado solo en este dispositivo</span></div></div>
+  <div class="wrap">
+    <div class="seg" role="tablist" data-group="tar">
+      <button data-tab="capturar" role="tab">Capturar</button>
+      <button data-tab="dividir" role="tab">Dividir</button>
+      <button data-tab="priorizar" role="tab">Priorizar</button>
+      <button data-tab="hacer" role="tab">Hacer</button>
+    </div>
+    <div class="panel" id="p-capturar" data-group="tar">
+    <div class="newt">
+      <label class="q" for="t-new" style="margin:0">¿Qué tienes en la cabeza?</label>
+      <div class="field">
+        <input type="text" id="t-new" placeholder="Ej.: ordenar el armario" style="padding-inline-end:58px" autocomplete="off">
+        <button class="mic" data-for="t-new" hidden aria-label="Dictar" style="top:0"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+      <p class="partial" id="t-new-p"></p>
+      <div class="row"><button class="btn pri" id="t-add">Guardar</button><button class="btn" id="t-split">Guardar y dividir en pasos</button></div>
+      <div class="msg" id="t-msg" role="status"></div>
+    </div>
+      <h3 class="sec">Recién anotadas <small>sin dividir</small></h3>
+      <div id="t-inbox"></div>
+    </div>
+    <div class="panel" id="p-dividir" data-group="tar">
+      <p class="meta" style="margin:0 0 12px">Parte cada tarea en pasos pequeños, con IA o escribiéndolos tú.</p>
+      <div id="t-div"></div>
+    </div>
+    <div class="panel" id="p-priorizar" data-group="tar">
+      <p class="meta" style="margin:0 0 4px">Elige como mucho 3 tareas para hoy. El resto puede esperar.</p>
+      <h3 class="sec">Para hoy <small id="t-hoy-n">0 de 3</small></h3>
+      <div class="msg" id="t-pri-msg" role="status"></div>
+      <div id="t-pri"></div>
+    </div>
+    <div class="panel" id="p-hacer" data-group="tar">
+      <h3 class="sec">Para hoy</h3>
+      <div id="t-today"></div>
+      <h3 class="sec">Más adelante</h3>
+      <div id="t-later"></div>
+      <details class="bk"><summary id="t-done-sum">Terminadas (0)</summary><div id="t-done"></div></details>
+    </div>
+  </div>
+</section>
+<style>
+.now{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:16px;margin:20px 0 12px}
+.now .day{font:700 clamp(30px,8vw,44px)/1.05 Archivo,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+.now .ph{font-size:18px;font-weight:600;margin:6px 0 0}
+.track{position:relative;display:flex;height:34px;border-radius:8px;overflow:hidden;margin:16px 0 6px}
+.track span{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#2a1a12;white-space:nowrap;overflow:hidden}
+.track .me{background:#e58a6c}.track .fo{background:#e8d3ad}.track .ov{background:#f3b25a}.track .lu{background:#cdb8a3}
+.track i{position:absolute;top:0;bottom:0;width:3px;background:#2a1a12;margin-left:-1px}
+.cbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.cbtns .btn{min-height:56px;font-size:17px}
+.icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ico{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:600;min-height:84px;text-align:center;line-height:1.2}
+.ico svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#2a1a12}
+.info a{color:inherit}
+.info .meta a{display:block;margin-top:4px}
+.pat{display:grid;gap:6px;margin:6px 0 16px}
+.pat .r{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.pat .b{height:12px;background:var(--lila);border-radius:3px;overflow:hidden}.pat .b i{display:block;height:100%;background:var(--coral)}
+.pat-h{font-weight:600;margin:14px 0 2px;font-size:15px}
+.ins{font-weight:600;margin:0 0 8px}
+.hist{list-style:none;padding:0;margin:8px 0 0}
+.hist li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;flex-wrap:wrap}
+input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px}
+</style>
+<section class="view" id="v-ciclo">
+  <div class="bar"><div class="wrap"><h2>Conocerme</h2><p>Tu ciclo, con un toque cuando pasa algo. Nada más.</p></div></div>
+  <div class="wrap">
+    <div class="res" id="c-inv" style="margin-top:20px"><h4>El registro del ciclo necesita una cuenta</h4><p class="txt">Son datos de salud, así que solo los guardamos en una cuenta protegida: nunca en el dispositivo ni sin registro. Crear una cuenta es gratis y solo necesitas tu email.</p><div class="acts"><button class="btn pri" id="c-inv-crear">Crear cuenta gratuita</button></div></div>
+    <div class="seg" role="tablist" data-group="cic">
+      <button data-tab="registro" role="tab">Registro</button>
+      <button data-tab="evolucion" role="tab">Evolución</button>
+    </div>
+    <div class="panel" id="p-registro" data-group="cic">
+    <div class="now" id="c-now" style="margin-top:0"></div>
+    <div class="cbtns" id="c-btns"></div>
+    <div class="msg" id="c-msg" role="status"></div>
+    <h3 class="sec">Hoy noto… <small>solo si pasa algo</small></h3>
+    <div class="icons" id="c-sint"></div>
+    <article class="res info" id="c-info" style="margin-top:20px"></article>
+    </div>
+    <div class="panel" id="p-evolucion" data-group="cic">
+    <h3 class="sec">Tus patrones</h3>
+    <div id="c-pat"></div>
+    <h3 class="sec">Historial y fechas</h3>
+    <div>
+      <div id="c-hist"></div>
+      <label class="q" for="c-fecha">Añadir una regla pasada <small>(el primer día)</small></label>
+      <div class="row"><input type="date" id="c-fecha" style="flex:1;min-width:10em"><button class="btn" id="c-add">Añadir</button></div>
+      <div class="msg" id="c-hmsg" role="status"></div>
+      <div class="acts"><button class="btn" id="c-irr" aria-pressed="false"></button></div>
+    </div>
+    <h3 class="sec">Para la consulta</h3>
+    <div>
+      <p class="meta">Un resumen con tus fechas, duraciones, síntomas y patrones, para copiarlo y llevarlo a tu médica.</p>
+      <div class="acts"><button class="btn" id="c-copy">Copiar resumen</button></div>
+      <div class="msg" id="c-cmsg" role="status"></div>
+    </div>
+    </div>
+    <p class="small">Las fases y previsiones son estimaciones orientativas a partir de tus fechas. No sirven como anticonceptivo ni para diagnosticar nada.</p>
+  </div>
+</section>
+<section class="view" id="v-regular">
+  <div class="bar"><div class="wrap"><h2>Regular</h2><p>Para cuando todo es demasiado.</p></div></div>
+  <div class="wrap">
+    <div class="rg-opts" id="rg-opts">
+      <button class="rg-opt o1" data-rg="estimulo"><i><svg viewBox="0 0 24 24"><path d="M3 12h2l2-6 3 12 3-9 2 5 2-2h4"/></svg></i>Hay demasiado estímulo</button>
+      <button class="rg-opt o2" data-rg="energia"><i><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M6 10v4"/></svg></i>No tengo energía</button>
+      <button class="rg-opt o3" data-rg="cabeza"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="7"/><path d="M9 10h6M9 13h4"/></svg></i>Tengo la cabeza llena</button>
+    </div>
+
+    <div class="rg-p" id="rg-estimulo">
+      <button class="rg-back" data-rg="">← Volver</button>
+      <h3>¿Qué te está saturando?</h3>
+      <div class="chips" id="rg-e-chips"></div>
+      <div class="rg-list" id="rg-e-out"></div>
+      <div class="rg-more">
+        <button class="btn" id="rg-e-mas">Ayúdame más</button>
+        <div id="rg-e-box" hidden>
+          <label class="q" for="rg-e-txt">¿Dónde estás o qué está pasando? <small>Opcional. Con una frase basta.</small></label>
+          <div class="field"><textarea id="rg-e-txt" rows="2" placeholder="Ej.: en una comida familiar, mucho ruido y no me puedo ir"></textarea><button class="mic" data-for="rg-e-txt" hidden aria-label="Dictar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+          <p class="partial" id="rg-e-txt-p"></p>
+          <button class="btn pri" id="rg-e-go">Dame ideas para esto</button>
+          <div class="msg" id="rg-e-msg" role="status"></div>
+          <div id="rg-e-ai"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rg-p" id="rg-energia">
+      <button class="rg-back" data-rg="">← Volver</button>
+      <h3>No tengo energía</h3>
+      <div class="rg-list" id="rg-n-out"></div>
+      <div class="acts"><button class="btn pri" id="rg-n-batt">Activar batería baja</button></div>
+      <p class="small" style="margin-top:6px">La app se queda en lo mínimo: una sola tarea y mensajes para cancelar o pedir tiempo.</p>
+      <div class="rg-more">
+        <button class="btn" id="rg-n-mas">Ayúdame más</button>
+        <div id="rg-n-box" hidden>
+          <label class="q" for="rg-n-txt">¿Qué tienes pendiente hoy? <small>Tal cual, sin ordenar. Te ayudo a ver qué es imprescindible y qué puede esperar.</small></label>
+          <div class="field"><textarea id="rg-n-txt" rows="3" placeholder="Ej.: llamar al banco, hacer la compra, contestar a Marta, poner lavadora"></textarea><button class="mic" data-for="rg-n-txt" hidden aria-label="Dictar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+          <p class="partial" id="rg-n-txt-p"></p>
+          <button class="btn pri" id="rg-n-go">Ayúdame a reducirlo</button>
+          <div class="msg" id="rg-n-msg" role="status"></div>
+          <div id="rg-n-ai"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rg-p" id="rg-cabeza">
+      <button class="rg-back" data-rg="">← Volver</button>
+      <h3>Suéltalo aquí</h3>
+      <p class="small" style="margin-top:0">Todo seguido, como salga. No se guarda.</p>
+      <div class="field"><textarea id="rg-c-txt" rows="5" placeholder="Ej.: el informe del viernes, la cita del dentista, lo que me dijo mi madre, no he contestado a nadie…"></textarea><button class="mic" data-for="rg-c-txt" hidden aria-label="Dictar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+      <p class="partial" id="rg-c-txt-p"></p>
+      <div class="row"><button class="btn pri" id="rg-c-go">Ordénamelo</button><button class="btn" id="rg-c-yo">Elijo yo una</button></div>
+      <div class="msg" id="rg-c-msg" role="status"></div>
+      <div id="rg-c-out"></div>
+    </div>
+
+    <div id="rg-safe"></div>
+  </div>
+</section>
+<section class="view" id="v-perfil">
+  <div class="bar"><div class="wrap"><h2>Perfil</h2><p>Tu cuenta, tus datos y ayuda.</p></div></div>
+  <div class="wrap">
+    <h3 class="sec">Tu cuenta</h3>
+    <div class="res" id="acc-cuenta"><p class="txt">Has entrado como <b id="acc-mail"></b></p><div class="acts"><button class="btn ghost" id="acc-out">Cerrar sesión</button></div></div>
+    <div class="res" id="acc-inv"><p class="txt">Estás usando Atípica como invitada. Tus tareas se guardan solo en este dispositivo: pueden perderse si borras los datos del navegador, y no las verás si cambias de dispositivo.
+Con una cuenta gratuita tienes 20 ayudas de IA al día, tus datos se guardan protegidos y puedes registrar tu ciclo en Conocerme.</p><div class="acts"><button class="btn pri" id="inv-crear">Crear cuenta gratuita</button><button class="btn ghost" id="inv-salir">Salir del modo invitada</button></div><div class="confirm" id="inv-conf" hidden>Al salir se borrarán de este dispositivo las tareas que has creado como invitada. ¿Seguro?<div class="acts"><button class="btn pri" id="inv-si">Sí, salir</button><button class="btn" id="inv-no">Cancelar</button></div></div></div>
+    <h3 class="sec">Privacidad</h3>
+    <div class="res"><p class="txt">Tus tareas, tu ciclo y tus síntomas se guardan en tu cuenta, en servidores en Europa, y solo puedes verlos tú.
+Cuando pides ayuda a la IA (en Comunicar, Desbloquear, Regular o «¿No sabes por dónde empezar?»), el texto que escribes se envía a Claude, de Anthropic, para preparar la respuesta. La app no lo guarda. Lo que escribes en «Tengo la cabeza llena» tampoco se guarda: solo lo que tú decidas convertir en tarea.
+Los datos de tu ciclo nunca se envían a la IA.</p></div>
+    <h3 class="sec">Mis datos</h3>
+    <div class="res" id="perf-imp" style="margin-bottom:12px"><h4>Tareas de invitada en este dispositivo</h4><p class="txt imp-t"></p><div class="acts"><button class="btn pri imp-si">Pasarlas a mi cuenta</button></div><div class="msg imp-m" role="status"></div></div>
+    <div class="res">
+      <h4>Copia de seguridad de tus tareas</h4>
+      <p class="meta">Copia tus tareas para guardarlas en una nota o un email, o pega una copia anterior para recuperarlas.</p>
+      <div class="acts"><button class="btn" id="t-exp">Copiar mis tareas</button></div>
+      <textarea id="t-imp" placeholder="Pega aquí una copia" style="min-height:90px;margin-top:10px;padding-inline-end:14px"></textarea>
+      <div class="acts"><button class="btn" id="t-impb">Recuperar desde la copia</button></div>
+      <div class="msg" id="t-bkmsg" role="status"></div>
+    </div>
+    <h3 class="sec" id="ayuda">Ayuda</h3>
+    <div class="res">
+      <h4>Cómo instalar Atípica en el móvil</h4>
+      <p class="txt"><b>Android (Chrome):</b> abre la web, pulsa el menú ⋮ y elige «Instalar aplicación».
+<b>iPhone (Safari):</b> abre la web, pulsa Compartir y elige «Añadir a pantalla de inicio».</p>
+    </div>
+    <style>
+.apoya{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:18px;margin:26px 0 8px}
+.apoya h3{font-size:20px;margin:0 0 10px}
+.apoya p{margin:0 0 10px;font-size:15px}
+.apoya a.btn{display:inline-flex;align-items:center;text-decoration:none;color:#2a1a12;margin-top:4px}
+</style>
+    <section class="apoya" id="apoya" aria-labelledby="apoya-t">
+      <h3 id="apoya-t">Apoya Atípica</h3>
+      <p>Hola, soy Eva.</p>
+      <p>Durante muchos años pensé que había algo en mí que no encajaba. A los 40 descubrí que no estaba rota: simplemente soy neurodivergente.</p>
+      <p>He creado Atípica para hacer un poquito más fáciles esas pequeñas (y no tan pequeñas) cosas del día a día que a veces se nos complican: comunicarnos, organizarnos, conocernos y entendernos mejor.</p>
+      <p>Ojalá te ayude tanto como a mí me habría ayudado encontrar algo así hace unos años. Atípica es gratis y sin anuncios. Si te resulta útil y puedes, ayúdame a mantenerla y a que llegue a muchas más mujeres neurodivergentes. ❤️</p>
+      <a class="btn pri" href="https://buymeacoffee.com/atipicaapp?l=es" target="_blank" rel="noopener">Hacer una aportación</a>
+      <p class="meta" style="margin-top:8px">Se abre Buy Me a Coffee, en español y en euros.</p>
+    </section>
+  </div>
+</section>
+</main>
+<div class="focus" id="fx" hidden role="dialog" aria-label="Modo un paso"><div class="wrap">
+  <div class="fx-top"><span class="meta" id="fx-task"></span><button class="btn ghost" id="fx-close">Salir</button></div>
+  <p class="fx-n" id="fx-n"></p>
+  <p class="fx-step" id="fx-step"></p>
+  <div class="ring"><svg viewBox="0 0 200 200" width="200" height="200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--lila)" stroke-width="12"/><circle id="fx-arc" cx="100" cy="100" r="88" fill="none" stroke="var(--coral)" stroke-width="12" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="0"/></svg><b id="fx-time">05:00</b></div>
+  <div class="presets" id="fx-pre"></div>
+  <div class="acts" style="justify-content:center"><button class="btn" id="fx-play">Iniciar</button><button class="btn ghost" id="fx-reset">Reiniciar</button></div>
+  <div class="msg" id="fx-msg" role="status"></div>
+  <button class="btn pri big" id="fx-done">Hecho</button>
+  <div class="acts" style="justify-content:center"><button class="btn ghost" id="fx-hard">Esto me cuesta</button><button class="btn ghost" id="fx-skip">Dejar para el final</button></div>
+</div></div>
+
+<style>
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.bottom div{display:flex;width:100%;max-width:680px}
+nav.bottom button{flex:1;min-width:0;border:0;background:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;letter-spacing:-.01em;font-weight:700;color:var(--mut)}
+nav.bottom svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.bottom button.on{color:light-dark(#a24f12,var(--coral))}
+</style>
+<nav class="bottom" aria-label="Herramientas"><div>
+  <button data-nav="hoy"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>Inicio</button>
+  <button data-nav="mensajes"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Comunicar</button>
+  <button data-nav="tareas"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>Desbloquear</button>
+  <button data-nav="regular"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Regular</button>
+  <button data-nav="ciclo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16"/></svg>Conocerme</button>
+</div></nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const SB_URL='https://gcjfgpjqmdcfgreheqsu.supabase.co',SB_KEY='sb_publishable_NL8AFtqd72Svo7Fb664jfA_fWto3KAy';
+const gate=document.getElementById('login');
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+let uid=null,done=false,ready;const session=new Promise(r=>ready=r);
+const INV=!!window.ATIPICA_INVITADA;
+window.ATIPICA_LIMITE=INV?5:20;
+function ok(s){
+  if(done)return;
+  const anon=!!s.user.is_anonymous;
+  try{localStorage.setItem('atipica.modo',anon?'invitada':'cuenta')}catch{}
+  if(anon!==INV){location.reload();return}
+  done=true;uid=s.user.id;gate.hidden=true;document.getElementById('acc-mail').textContent=s.user.email||'';ready(s.user);
+}
+const $l=id=>document.getElementById(id);
+function verForm(){$l('lchoice').hidden=true;$l('lform').hidden=false;$l('lnote').hidden=false;$l('lmsg').textContent='';setTimeout(()=>$l('lmail').focus(),30)}
+window.atipicaCuenta=()=>{gate.hidden=false;verForm();$l('lformt').textContent=INV?'Crea tu cuenta gratuita (o entra si ya la tienes)':'Entra con tu email';$l('lback').hidden=!done;scrollTo(0,0)};
+$l('lhave').onclick=verForm;
+$l('lback').onclick=()=>{if(done)gate.hidden=true;else{$l('lchoice').hidden=false;$l('lform').hidden=true;$l('lnote').hidden=true;$l('lback').hidden=true}};
+$l('lhave').addEventListener('click',()=>{$l('lback').hidden=false});
+$l('lguest').onclick=async()=>{
+  if(!sb)return;const b=$l('lguest');b.disabled=true;$l('lmsg').textContent='Entrando…';
+  const {error}=await sb.auth.signInAnonymously();
+  if(error){b.disabled=false;$l('lmsg').textContent='No se ha podido entrar como invitada ahora mismo. Inténtalo en un momento.'}
+};
+if(!sb){gate.hidden=false;document.getElementById('lmsg').textContent='No se ha podido cargar la conexión. Revisa tu internet y recarga.'}
+else{
+  sb.auth.getSession().then(({data})=>{if(data.session)ok(data.session);else gate.hidden=false});
+  sb.auth.onAuthStateChange((ev,s)=>{if(s)ok(s)});
+}
+document.getElementById('lform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!sb)return;
+  const m=document.getElementById('lmail').value.trim(),msg=document.getElementById('lmsg'),b=document.getElementById('lbtn');
+  if(!/^\S+@\S+\.\S+$/.test(m)){msg.textContent='Escribe un email válido.';return}
+  b.disabled=true;msg.textContent='Enviando…';
+  const {error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});
+  b.disabled=false;
+  msg.textContent=error?(/rate|limit|seconds/i.test(error.message)?'Se han enviado demasiados enlaces seguidos. Espera un rato y vuelve a intentarlo.':'No se ha podido enviar el enlace. Inténtalo de nuevo en un momento.'):`Listo. Mira tu correo (${m}) y pulsa el enlace. Si no lo ves, revisa el spam.`;
+});
+document.getElementById('acc-out').addEventListener('click',async()=>{
+  try{await sb.auth.signOut()}catch{}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('atipica.')&&!k.startsWith('atipica.invitada.')).forEach(k=>localStorage.removeItem(k))}catch{}
+  location.reload();
+});
+const listOf=p=>{const m=String(p).match(/^data\/users\/[^/]+(?:\/lists\/(\w+))?$/);return m?(m[1]||'tareas'):null};
+function collection(path){
+  const lista=listOf(path);
+  return{
+    doc:id=>({
+      set:async data=>{const {error}=await sb.from('items').upsert({user_id:uid,lista,id,data,updated_at:new Date().toISOString()});if(error)throw error},
+      delete:async()=>{const {error}=await sb.from('items').delete().eq('lista',lista).eq('id',id);if(error)throw error}
+    }),
+    onSnapshot(cb,err){
+      let t=null;
+      const load=async()=>{const {data,error}=await sb.from('items').select('id,data').eq('lista',lista);if(error){err&&err(error);return}cb({docs:data.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}})};
+      load();
+      const ch=sb.channel('items-'+lista).on('postgres_changes',{event:'*',schema:'public',table:'items',filter:'lista=eq.'+lista},()=>{clearTimeout(t);t=setTimeout(load,300)}).subscribe();
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+      return()=>sb.removeChannel(ch);
+    }
+  };
+}
+const sample={json:async(prompt,opts)=>{
+  const {data,error}=await sb.functions.invoke('smooth-responder',{body:{prompt:typeof prompt==='string'?prompt:JSON.stringify(prompt),calidad:opts&&opts.calidad}});
+  if(error){let code='error';try{const b=await error.context.json();code=b.code||code}catch{}throw{code}}
+  if(!data||data.value==null)throw{code:'error'};
+  return data.value;
+}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function dictation(){
+  if(!SR)return null;
+  let rec=null;const cb={p(){},f(){},s(){}};
+  return{
+    onPartial(f){cb.p=f},onFinal(f){cb.f=f},onState(f){cb.s=f},
+    start(){return new Promise((res,rej)=>{
+      rec=new SR();rec.lang='es-ES';rec.interimResults=true;rec.continuous=true;
+      rec.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)cb.f({text:r[0].transcript.trim()});else tmp+=r[0].transcript}cb.p({text:tmp})};
+      rec.onstart=()=>{cb.s({state:'listening'});res()};
+      rec.onend=()=>cb.s({state:'idle',reason:'stopped'});
+      rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')rej({code:'not_granted'});cb.s({state:'idle',reason:e.error})};
+      try{rec.start()}catch(err){rej(err)}
+    })},
+    stop(){try{rec&&rec.stop()}catch{}return Promise.resolve()}
+  };
+}
+window.atipicaImport=async list=>{
+  await session;if(INV||!list.length)return false;
+  const rows=list.map(t=>({user_id:uid,lista:'tareas',id:t.id,data:t,updated_at:new Date().toISOString()}));
+  const {error}=await sb.from('items').upsert(rows);if(error)return false;
+  const {data,error:e2}=await sb.from('items').select('id').eq('lista','tareas').in('id',rows.map(r=>r.id));
+  if(e2||!data)return false;const got=new Set(data.map(r=>r.id));return rows.every(r=>got.has(r.id));
+};
+window.atipicaSalirInvitada=async()=>{try{await sb.auth.signOut()}catch{}try{Object.keys(localStorage).filter(k=>k.startsWith('atipica.')).forEach(k=>localStorage.removeItem(k))}catch{}location.reload()};
+window.atipicaUso=async()=>{await session;const hoy=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});const {data,error}=await sb.from('uso_ia').select('usos').eq('dia',hoy).maybeSingle();if(error)throw error;return data?data.usos:0};
+window.claude={use:n=>n==='dictation'?Promise.resolve(dictation()):(INV&&(n==='db'||n==='user'))?Promise.resolve(null):n==='db'?session.then(()=>({collection})):n==='user'?session.then(u=>({id:async()=>u.id})):n==='sample'?session.then(()=>sample):Promise.resolve(null)};
+}
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=String(x);return e};
+
+const DEST=['Jefa o jefe','Compañera de trabajo','Pareja','Familia','Amiga o amigo','Colegio o profes','Servicio o desconocido','Otra persona'];
+const CANAL=['WhatsApp o mensaje','Email','En persona o llamada'];
+const PREOC=['Sonar borde','Alargarme demasiado','Que se enfade','Que no me tome en serio','Disculparme de más','No saber cómo terminar'];
+const GUIONES=[
+ ['Decir que no','Sin dar mil explicaciones.','Quiero decir que no a [lo que me piden], sin dar demasiadas explicaciones y sin sentirme culpable.'],
+ ['Pedir más tiempo','Para una tarea o una respuesta.','Necesito más tiempo para [la tarea]. ¿Podría tenerlo el [día]?'],
+ ['Poner un límite','Cuando algo te molesta y se repite.','Me molesta cuando [lo que pasa] y quiero pedir que no vuelva a pasar, con calma.'],
+ ['Pedir una adaptación','En el trabajo o en el estudio.','Trabajo mejor si [lo que necesito, por ejemplo recibir las instrucciones por escrito]. Quiero pedirlo sin tener que dar explicaciones médicas.'],
+ ['Cancelar un plan','Sin que parezca que no te importa.','No voy a poder ir a [el plan] porque necesito descansar, y no quiero que piense que no me importa.'],
+ ['Disculparme sin pasarme','Una disculpa justa, no excesiva.','Quiero disculparme por [lo que pasó], pero sin disculparme de más ni hacerme pequeña.'],
+ ['Contestar tarde','Cuando has dejado un mensaje sin responder.','He tardado mucho en contestar a [el mensaje] y quiero responder ahora sin agobiarme ni justificarme demasiado.'],
+ ['Pedir que me lo concreten','Cuando no sabes qué esperan de ti.','No he entendido bien qué esperan de mí con [el tema] y quiero pedir que me lo concreten.']
+];
+
+const chips=(box,name,items,type)=>{$(box).innerHTML=items.map((t,i)=>`<label class="chip"><input type="${type}" name="${name}" id="${name}-${i}" value="${t}"><span>${t}</span></label>`).join('')};
+chips('#d-dest','dd',DEST,'radio');chips('#d-canal','dc',CANAL,'radio');chips('#d-preoc','dp',PREOC,'checkbox');chips('#e-dest','ed',DEST,'radio');
+$('#g-list').innerHTML=GUIONES.map((g,i)=>`<button data-g="${i}"><b>${g[0]}</b><span>${g[1]}</span></button>`).join('');
+
+/* navegación */
+const VIEWS=['hoy','mensajes','tareas','regular','ciclo','perfil'];
+let sub='decir';
+function setTab(g,t){$$(`.seg[data-group="${g}"] button`).forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$$(`.panel[data-group="${g}"]`).forEach(p=>p.classList.toggle('on',p.id==='p-'+t))}
+function setSub(s){sub=s;setTab('msg',s)}
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'hoy';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.bottom button').forEach(b=>b.classList.toggle('on',b.dataset.nav===v));scrollTo(0,0)}
+function go(v){if(location.hash.slice(1)===v)route();else location.hash=v}
+addEventListener('hashchange',route);
+$$('nav.bottom button').forEach(b=>b.onclick=()=>go(b.dataset.nav));
+$$('.go,.tool').forEach(b=>b.onclick=()=>{if(b.dataset.sub)setTab(b.dataset.group||'msg',b.dataset.sub);go(b.dataset.go);if(b.dataset.focus)setTimeout(()=>{const f=document.getElementById(b.dataset.focus);if(f)f.focus()},50)});
+$$('.seg button').forEach(b=>b.onclick=()=>setTab(b.closest('.seg').dataset.group,b.dataset.tab));
+$$('#g-list button').forEach(b=>b.onclick=()=>{const t=$('#d-texto');t.value=GUIONES[+b.dataset.g][2];t.dispatchEvent(new Event('input',{bubbles:true}));setSub('decir');scrollTo(0,0);t.focus()});
+setSub('decir');setTab('tar','capturar');setTab('cic','registro');route();
+$('#prof-btn').onclick=()=>go('perfil');
+$('#hoy-apoya').onclick=e=>{e.preventDefault();go('perfil');setTimeout(()=>{const a=document.getElementById('apoya');if(a)a.scrollIntoView({block:'start'})},60)};
+
+/* IA */
+const sp=window.claude?.use?window.claude.use('sample'):Promise.resolve(null);
+const val=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'';
+const vals=n=>$$(`input[name="${n}"]:checked`).map(x=>x.value);
+function setErr(box,e,extra){if(!box)return;box.textContent=errText(e)+(extra||'');if(e?.code==='limite_diario'){box.append(' Si Atípica te ayuda, ');const a=document.createElement('a');a.href='https://buymeacoffee.com/atipicaapp?l=es';a.target='_blank';a.rel='noopener';a.textContent='puedes ayudarme a mantenerla aquí';a.style.color='inherit';box.append(a,'.')}if(['limite_invitada','limite_conexion','invitadas_completo'].includes(e?.code)){box.append(' ');const a=document.createElement('a');a.href='#';a.textContent='Crear cuenta gratuita';a.style.color='inherit';a.onclick=ev=>{ev.preventDefault();window.atipicaCuenta&&window.atipicaCuenta()};box.append(a)}}
+function errText(e){const c=e?.code;if(c==='limite_invitada')return 'Has usado tus 5 ayudas de hoy como invitada. Puedes volver mañana o crear una cuenta gratuita, que tiene 20 al día.';if(c==='limite_conexion')return 'Hoy ya se han usado todas las ayudas para invitadas desde esta conexión. Si compartes wifi con otras personas, puede pasar. Puedes volver mañana o crear una cuenta gratuita, que no tiene este límite.';if(c==='invitadas_completo')return 'Hoy ya se han agotado las ayudas disponibles para invitadas. Puedes volver mañana o crear una cuenta gratuita.';if(c==='limite_diario')return 'Has usado tus 20 ayudas de hoy. Mañana vuelves a tener. Todo lo demás sigue funcionando.';if(c==='sin_saldo'||c==='sin_configurar')return 'La ayuda con IA está en pausa un tiempo. El resto de la app funciona igual.';if(c==='sin_sesion')return 'Tu sesión ha caducado. Recarga la página y vuelve a entrar.';if(c==='unavailable')return 'La ayuda con IA no está disponible ahora mismo. Prueba en un rato.';if(c==='ocupado'||c==='rate_limited')return 'La IA está muy ocupada ahora mismo. Prueba de nuevo en un momento.';return 'No ha salido bien. Vuelve a intentarlo.'}
+async function ask(prompt,calidad){const s=await sp;if(!s)throw{code:'unavailable'};const r=await s.json(prompt,{modelTier:'default',calidad});refreshUso();return r}
+const BASE='Eres la ayudante de comunicación de «Atípica», una app para mujeres adultas neurodivergentes (TDAH, autismo y otras). Hablas con calidez y respeto, en castellano de España. Su forma de comunicarse no es un error que corregir: la ayudas a que su mensaje llegue como ella quiere. Estilo: castellano de España natural, como escribe una persona real; nada de fórmulas de manual («Espero que estés bien», «Quería comentarte»); sin emojis si ella no los usa. Si no indica a quién va o por dónde, dedúcelo del texto (por ejemplo, si habla de su trabajo, va a su jefa o jefe). Reglas que se cumplen siempre en cualquier texto que propongas: 1) corrige todas las faltas de ortografía, erratas, acentos y puntuación (por ejemplo, «voi» → «voy», «fato» → «falto», «esta» → «está»); 2) adapta las palabras al registro de quien lo recibe: con alguien del trabajo (jefa, jefe, compañeras, clientes), del colegio o con quien no tiene confianza, cambia las expresiones coloquiales por otras neutras («está mala» → «está enferma» o «no se encuentra bien», «ando liadísima» → «tengo mucho trabajo», «currar» → «trabajar»); con amigas, pareja o familia, mantén su forma coloquial.';
+
+function copyBtn(text){const b=el('button','copy','Copiar');b.onclick=()=>{navigator.clipboard.writeText(text).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1800)}).catch(()=>{const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Texto seleccionado'})};return b}
+function card(title,text,copy,cls){const d=el('article','res'+(cls?' '+cls:''));d.append(el('h4','',title),el('p','txt',text));if(copy)d.append(copyBtn(text));return d}
+
+async function run(btn,msg,out,label,prompt,render,cal){
+  out.replaceChildren();msg.textContent='Pensando…';btn.disabled=true;const old=btn.textContent;btn.textContent='Un momento…';
+  try{const r=await ask(prompt,cal||'alta');msg.textContent='';render(r,out);out.scrollIntoView({behavior:'smooth',block:'start'})}
+  catch(e){setErr(msg,e)}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+
+const ctxDecir=()=>`- Destinatario: ${val('dd')||'no lo ha indicado'}
+- Sobre esa persona o la relación: ${$('#d-rel').value.trim()||'nada más'}
+- Canal: ${val('dc')||'no lo ha indicado'}
+- Le preocupa: ${vals('dp').join(', ')||'nada en concreto'}`;
+function needText(){const t=$('#d-texto').value.trim();if(!t){$('#d-msg').textContent='Escribe primero tu mensaje, o lo que quieres decir, como te salga.';$('#d-texto').focus()}return t}
+$('#d-go').onclick=()=>{
+  const texto=needText();if(!texto)return;
+  const prompt=`${BASE}
+
+Ha escrito este mensaje a su manera y quiere saber cómo le llegará a la otra persona. NO lo reescribas.
+
+Mensaje: """${texto}"""
+${ctxDecir()}
+
+Qué tienes que hacer:
+- Di si se entiende bien. Ser directa, breve o franca no es un error.
+- Lo más importante: explica las expectativas implícitas, es decir, lo que la otra persona probablemente va a echar en falta o se va a preguntar al leerlo (por ejemplo, cuándo le confirmará algo, qué necesita de ella, si tiene que responder). Como mucho 3, y solo si de verdad hacen falta.
+- Si alguna palabra es demasiado coloquial o demasiado formal para esa persona, dilo y propón la alternativa (por ejemplo, con una jefa «está enferma» mejor que «está mala»).
+- Señala como mucho 3 fragmentos que de verdad puedan malinterpretarse.
+- Si no necesita dar más detalles (de su salud, su familia, sus motivos), díselo: no tiene por qué justificarse.
+
+Además, en "corregido" devuelve su mensaje exacto con SOLO la ortografía, las erratas, los acentos y la puntuación corregidos, sin cambiar ninguna palabra más.
+
+Responde SOLO con JSON: {"veredicto":"bien|matices","resumen":"una o dos frases","corregido":"...","echara_en_falta":["..."],"notas":[{"fragmento":"texto exacto de su mensaje","como_suena":"...","por_que":"...","cambio_minimo":"..."}]}`;
+  run($('#d-go'),$('#d-msg'),$('#d-out'),'',prompt,(r,out)=>{
+    out.append(card(r?.veredicto==='bien'?'Se entiende bien':'Algún matiz',r?.resumen||'',false,'note'));
+    const ef=(Array.isArray(r?.echara_en_falta)?r.echara_en_falta:[]).filter(Boolean);if(ef.length){const d=el('article','res');d.append(el('h4','','Lo que puede echar en falta'));const ul=el('ul');ef.forEach(x=>ul.append(el('li','',x)));d.append(ul);out.append(d)}
+    (Array.isArray(r?.notas)?r.notas:[]).forEach(n=>{const d=el('article','res');d.append(el('h4','','«'+(n.fragmento||'')+'»'));if(n.como_suena)d.append(el('p','txt','Puede sonar: '+n.como_suena));if(n.por_que)d.append(el('p','meta',n.por_que));if(n.cambio_minimo)d.append(el('p','txt','Si quieres cambiarlo: '+n.cambio_minimo));out.append(d)});
+    const a=el('div','acts');
+    const fixed=(typeof r?.corregido==='string'&&r.corregido.trim())?r.corregido.trim():texto;
+    if(fixed!==texto)out.append(card('Tu mensaje, con la ortografía corregida',fixed,false));
+    const send=btn('Lo mando así','pri',()=>{navigator.clipboard.writeText(fixed).then(()=>{send.textContent='Copiado tal cual'},()=>{const t=$('#d-texto');t.focus();t.select();send.textContent='Seleccionado: cópialo'})});
+    a.append(send,btn('Lo retoco yo','',()=>{const t=$('#d-texto');t.scrollIntoView({block:'center'});t.focus()}),btn('Dame otra versión','ghost',()=>versions(true)));
+    out.append(a);
+  });
+};
+$('#d-ver').onclick=()=>versions(false);
+function aplicarCambios(r){
+  const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const cs=(Array.isArray(r?.cambios)?r.cambios:[]).filter(c=>c&&c.motivo==='registro'&&typeof c.de==='string'&&typeof c.a==='string'&&c.de.trim().length>=4&&c.de.trim().toLowerCase()!==c.a.trim().toLowerCase());
+  if(r?.registro!=='formal')return;
+  (Array.isArray(r?.versiones)?r.versiones:[]).forEach(v=>{
+    if(typeof v.texto!=='string')return;
+    cs.forEach(c=>{
+      let re;try{re=new RegExp('(?<![\\p{L}])'+esc(c.de.trim())+'(?![\\p{L}])','giu')}catch{return}
+      const a=c.a.trim();
+      v.texto=v.texto.replace(re,m=>m[0]!==m[0].toLowerCase()?a[0].toUpperCase()+a.slice(1):a);
+    });
+  });
+}
+function versions(keep){
+  const texto=needText();if(!texto)return;
+  const prompt=keep?`${BASE}
+
+Este es su mensaje, escrito a su manera: """${texto}"""
+${ctxDecir()}
+
+Propón 2 versiones. En las dos se cumplen siempre las reglas de ortografía y de registro de arriba: aunque ella haya escrito una palabra coloquial, si el mensaje va al trabajo o a alguien sin confianza, cámbiala.
+1. «Tal cual, pulido»: su mismo mensaje, con la ortografía corregida y las palabras ajustadas al registro. No añadas información.
+2. «Completo»: lo mismo, más lo que la otra persona suele esperar y ella no ha puesto (un saludo si toca, cuándo confirmará algo, qué necesita…). Todo lo que añadas y dependa de ella (nombres, horas, fechas, datos) va entre corchetes, por ejemplo [esta noche / mañana antes de las 8], para que lo complete o lo borre. No inventes disculpas, excusas ni detalles personales.
+Mantén su forma de hablar y una longitud parecida a la suya.
+
+Ejemplo (otro caso, solo para que veas el criterio):
+Mensaje: «no voi a poder entregar el informe el lunes ando liadisima» (va a su jefe)
+Tal cual, pulido: «No voy a poder entregar el informe el lunes; tengo mucho trabajo.»
+Completo: «Hola, [nombre]. No voy a poder entregar el informe el lunes porque tengo mucho trabajo. ¿Te va bien si te lo mando el [día]?»
+
+Cómo trabajar: primero rellena "destinatario", "registro" y "cambios". En "cambios" incluye CADA falta de ortografía y CADA palabra o expresión coloquial que no encaje con ese registro, con cómo queda. Después escribe las versiones aplicando TODOS esos cambios.
+
+Responde SOLO con JSON, en este orden: {"destinatario":"a quién va (dedúcelo si no lo ha dicho)","registro":"formal|informal","cambios":[{"de":"texto exacto suyo","a":"cómo queda","motivo":"ortografia|registro"}],"versiones":[{"estilo":"Tal cual, pulido","texto":"..."},{"estilo":"Completo","texto":"..."}],"consejo":"qué has añadido o cambiado y por qué, en una o dos frases"}`
+:`${BASE}
+
+Quiere decir algo y no sabe cómo. Lo que quiere decir, con sus palabras: """${texto}"""
+${ctxDecir()}
+
+Reglas:
+- Respeta exactamente su intención. No inventes excusas, disculpas ni detalles personales.
+- Incluye lo que la otra persona suele esperar (por ejemplo, cuándo confirmará algo), pero todo lo que dependa de ella (nombres, horas, fechas, datos) va entre corchetes para que lo complete o lo borre.
+- Ajusta las palabras al registro de esa persona.
+- Nada de disculpas excesivas ni rodeos; claro y concreto.
+- Ajusta la longitud al canal. Si es en persona o por llamada, frases cortas para decir en voz alta.
+
+Cómo trabajar: primero rellena "destinatario", "registro" y "cambios" (cada falta de ortografía y cada expresión coloquial suya que no encaje con ese registro, con cómo queda). Después escribe las versiones aplicando esos cambios.
+
+Responde SOLO con JSON, en este orden: {"destinatario":"a quién va (dedúcelo si no lo ha dicho)","registro":"formal|informal","cambios":[{"de":"texto exacto suyo","a":"cómo queda","motivo":"ortografia|registro"}],"versiones":[{"estilo":"Directa","texto":"..."},{"estilo":"Amable","texto":"..."},{"estilo":"Formal","texto":"..."}],"consejo":"una o dos frases sobre qué cuidar","si_responde":"una o dos frases sobre cómo seguir si insiste o no responde"}`;
+  run($('#d-ver'),$('#d-msg'),$('#d-out'),'',prompt,(r,out)=>{
+    aplicarCambios(r);
+    (Array.isArray(r?.versiones)?r.versiones:[]).forEach(v=>out.append(card(v.estilo||'Versión',v.texto||'',true)));
+    if(r?.consejo)out.append(card(keep?'Qué he añadido y por qué':'Qué cuidar',r.consejo,false,'note'));
+    if(r?.si_responde)out.append(card('Si insiste o no responde',r.si_responde,false,'note'));
+    if(!out.children.length)$('#d-msg').textContent=errText({});
+  });
+}
+
+$('#e-go').onclick=()=>{
+  const texto=$('#e-texto').value.trim(),msg=$('#e-msg');
+  if(!texto){msg.textContent='Pega primero el mensaje que has recibido.';$('#e-texto').focus();return}
+  const prompt=`${BASE}
+
+Ha recibido un mensaje y no está segura de qué quiere decir. Datos:
+- Mensaje recibido: """${texto}"""
+- Quién lo envía: ${val('ed')||'no lo ha indicado'}
+- Contexto previo: ${$('#e-ctx').value.trim()||'no lo ha indicado'}
+
+Reglas:
+- No afirmes intenciones con seguridad: ofrece posibles lecturas con su probabilidad (alta, media o baja) y las pistas del texto en que te basas.
+- Sé honesta: si el mensaje es neutro, dilo; no inventes dobles sentidos.
+- Si el mensaje es ambiguo, sugiere que preguntar directamente es una buena opción.
+- Si el mensaje contiene algo preocupante (amenazas, control, desprecio), dilo con claridad y con cuidado.
+- Las respuestas sugeridas, en castellano de España, cortas y adecuadas a quien lo envía.
+- Incluye siempre una frase sencilla y natural para preguntárselo directamente: preguntar también vale.
+
+Responde SOLO con JSON con esta forma:
+{"literal":"qué dice el mensaje, en una frase sencilla","lecturas":[{"lectura":"...","probabilidad":"alta|media|baja","pistas":"..."}],"tono":"el tono emocional probable, en pocas palabras","hay_que_hacer":"si espera algo de ella (una respuesta, una acción) o no","respuestas":[{"estilo":"...","texto":"..."},{"estilo":"...","texto":"..."}],"preguntar":"frase sencilla para preguntárselo directamente","aviso":"solo si hay algo preocupante; si no, cadena vacía"}`;
+  run($('#e-go'),msg,$('#e-out'),'',prompt,(r,out)=>{
+    if(r?.aviso)out.append(card('Atención',r.aviso,false,'note'));
+    if(r?.literal)out.append(card('Lo que dice, sin más',r.literal));
+    const ls=Array.isArray(r?.lecturas)?r.lecturas:[];
+    if(ls.length){const d=el('article','res');d.append(el('h4','','Lo que puede querer decir'));const ul=el('ul');ls.forEach(l=>{const li=el('li');li.append(el('span','',l.lectura||''),el('span','pill',l.probabilidad?('probabilidad '+l.probabilidad):''));if(l.pistas){li.append(el('br'),el('small','',l.pistas))}ul.append(li)});d.append(ul);out.append(d)}
+    if(r?.tono)out.append(card('Tono',r.tono));
+    if(r?.hay_que_hacer)out.append(card('¿Espera algo de ti?',r.hay_que_hacer));
+    if(r?.preguntar)out.append(card('O pregúntaselo directamente',r.preguntar,true));
+    (Array.isArray(r?.respuestas)?r.respuestas:[]).forEach(v=>out.append(card('Podrías responder · '+(v.estilo||''),v.texto||'',true)));
+    if(!out.children.length)$('#e-msg').textContent=errText({});
+  });
+};
+
+/* tareas */
+const TBASE='Eres la ayudante de «Atípica», una app para mujeres adultas neurodivergentes (TDAH, autismo y otras). Castellano de España, tono cercano y directo.';
+const LK=window.ATIPICA_INVITADA?'atipica.invitada.tareas':'atipica.tareas.v1';
+const createdHere=new Set();
+const now=()=>Date.now(),nid=()=>Math.random().toString(36).slice(2,10)+now().toString(36);
+let tasks=[],mode='local',col=null,editing=null,confirmDel=null,pending=false;
+try{const a=JSON.parse(localStorage.getItem(LK)||'[]');if(Array.isArray(a))tasks=a.filter(t=>t&&t.id&&Array.isArray(t.steps))}catch{}
+const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(tasks))}catch{}};
+const byId=id=>tasks.find(t=>t.id===id);
+const chain={};
+function setStatus(s){$('#t-status').textContent=s==='db'?'Sincronizado con tu cuenta':s==='err'?'No se ha podido guardar el último cambio':window.ATIPICA_INVITADA?'Modo invitada: guardado solo en este dispositivo':'Guardado solo en este dispositivo'}
+function persist(t){t.updated=now();if(mode==='db'){const id=t.id,data=JSON.parse(JSON.stringify(t));chain[id]=(chain[id]||Promise.resolve()).then(()=>col.doc(id).set(data)).then(()=>setStatus('db'),()=>setStatus('err'))}else saveLocal()}
+function removeTask(id){tasks=tasks.filter(t=>t.id!==id);if(mode==='db')chain[id]=(chain[id]||Promise.resolve()).then(()=>col.doc(id).delete()).catch(()=>setStatus('err'));else saveLocal();render()}
+(async()=>{try{
+  const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+  if(!d||!u)return;const uid=await u.id();if(!uid)return;
+  const c=d.collection('data/users/'+uid);let first=true;
+  c.onSnapshot(snap=>{
+    if(first&&snap.metadata&&snap.metadata.fromCache)return;
+    const remote=snap.docs.map(x=>x.data()).filter(x=>x&&x.id&&Array.isArray(x.steps)).map(x=>JSON.parse(JSON.stringify(x)));
+    if(first){first=false;col=c;mode='db';const ids=new Set(remote.map(r=>r.id));const pend=tasks.filter(t=>!ids.has(t.id)&&createdHere.has(t.id));tasks=remote.concat(pend);pend.forEach(persist);setStatus('db')}
+    else tasks=remote;
+    renderSoon();
+  },()=>{});
+}catch{}})();
+
+function renderSoon(){const a=document.activeElement;if(a&&a.matches&&a.matches('.task input,.task textarea')){pending=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending){pending=false;renderSoon()}},0));
+const prog=t=>({n:t.steps.length,d:t.steps.filter(s=>s.done).length});
+function btn(txt,cls,fn){const b=el('button','btn'+(cls?' '+cls:''),txt);b.onclick=fn;return b}
+function flash(txt){$('#t-msg').textContent=txt}
+function render(){
+  const act=tasks.filter(t=>!t.done).sort((a,b)=>(a.created||0)-(b.created||0));
+  const today=act.filter(t=>t.today),later=act.filter(t=>!t.today),done=tasks.filter(t=>t.done).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  $('#t-hoy-n').textContent=today.length+' de 3';
+  fill('#t-inbox',act.filter(t=>!t.steps.length),'Nada pendiente de dividir. Lo que anotes aparecerá aquí.','inbox');
+  fill('#t-div',act,'No hay tareas. Anota alguna en «Capturar».','div');
+  fill('#t-pri',act,'No hay tareas que priorizar. Anota alguna en «Capturar».','pri');
+  fill('#t-today',today,'Nada para hoy todavía. Elige hasta 3 en «Priorizar».','hacer');
+  fill('#t-later',later,'No hay más tareas.','hacer');
+  $('#t-done-sum').textContent='Terminadas ('+done.length+')';
+  fill('#t-done',done,'Aún ninguna.','hacer');
+  renderHoy(today);renderCalm();
+  if(fx.id)drawFx();
+}
+function fill(sel,list,emptyTxt,ctx){const box=$(sel);box.replaceChildren();if(!list.length){box.append(el('p','empty',emptyTxt));return}list.forEach(t=>box.append(taskCard(t,ctx)))}
+function taskCard(t,ctx){
+  const c=el('article','task'+(t.today&&!t.done?' today':''));
+  c.append(el('h4','',t.title));
+  const {n,d}=prog(t);
+  if(n){const p=el('div','prog'),i=el('i');i.style.width=(d/n*100)+'%';p.append(i);c.append(p,el('p','meta',`${d} de ${n} pasos`+(t.today&&ctx!=='pri'?' · para hoy':'')))}else c.append(el('p','meta','Sin pasos todavía'+(t.today&&ctx!=='pri'?' · para hoy':'')));
+  const a=el('div','acts'),del=()=>btn('Borrar','ghost',()=>{confirmDel=t.id+ctx;render()});
+  if(t.done)a.append(btn('Recuperar','',()=>{t.done=false;t.steps.forEach(s=>s.done=false);persist(t);render()}),del());
+  else if(ctx==='inbox')a.append(btn('Divídemela','pri',()=>splitTask(t.id)),btn('Escribir los pasos yo','',()=>{editing=t.id;setTab('tar','dividir');render()}),del());
+  else if(ctx==='div'){
+    if(n)a.append(btn(editing===t.id?'Cerrar edición':'Editar pasos','pri',()=>{editing=editing===t.id?null:t.id;render()}));
+    else a.append(btn('Divídemela','pri',()=>splitTask(t.id)),btn(editing===t.id?'Cerrar':'Escribir los pasos yo','',()=>{editing=editing===t.id?null:t.id;render()}));
+    a.append(del());
+  }
+  else if(ctx==='pri')a.append(btn(t.today?'Quitar de hoy':'Para hoy',t.today?'':'pri',()=>toggleToday(t)));
+  else a.append(n?btn(d?'Seguir':'Empezar','pri',()=>openFx(t.id)):btn('Dividir primero','',()=>setTab('tar','dividir')));
+  c.append(a);
+  if(confirmDel===t.id+ctx){const k=el('div','confirm');k.append(el('span','',`¿Borrar «${t.title}»? No se puede deshacer.`));const r=el('div','acts');r.append(btn('Sí, borrar','pri',()=>{confirmDel=null;removeTask(t.id)}),btn('Cancelar','',()=>{confirmDel=null;render()}));k.append(r);c.append(k)}
+  if(ctx==='div'&&editing===t.id&&!t.done)c.append(editor(t));
+  const m=el('div','msg');m.dataset.m=t.id;m.setAttribute('role','status');c.append(m);
+  return c;
+}
+function toggleToday(t){const pm=$('#t-pri-msg');if(!t.today&&tasks.filter(x=>x.today&&!x.done).length>=3){pm.textContent='Ya tienes 3 tareas para hoy. Quita una antes de añadir otra: así el día sigue siendo abarcable.';return}pm.textContent='';t.today=!t.today;persist(t);render()}
+function editor(t){
+  const w=el('div');
+  const ti=el('input');ti.type='text';ti.value=t.title;ti.id='ed-t-'+t.id;ti.setAttribute('aria-label','Nombre de la tarea');ti.style.marginTop='12px';
+  ti.onchange=()=>{const v=ti.value.trim();if(v){t.title=v;persist(t)}};
+  const ul=el('ul','steps');
+  t.steps.forEach((s,i)=>{
+    const li=el('li',s.done?'done':'');
+    const inp=el('input');inp.type='text';inp.value=s.text;inp.id='ed-'+s.id;inp.setAttribute('aria-label','Paso '+(i+1));
+    inp.onchange=()=>{const v=inp.value.trim();if(v){s.text=v;persist(t)}};
+    const mv=(j)=>{[t.steps[i],t.steps[j]]=[t.steps[j],t.steps[i]];persist(t);render()};
+    const up=el('button','ib','↑');up.setAttribute('aria-label','Subir paso');up.disabled=i===0;up.onclick=()=>mv(i-1);
+    const dn=el('button','ib','↓');dn.setAttribute('aria-label','Bajar paso');dn.disabled=i===t.steps.length-1;dn.onclick=()=>mv(i+1);
+    const x=el('button','ib','×');x.setAttribute('aria-label','Quitar paso');x.onclick=()=>{t.steps.splice(i,1);persist(t);render()};
+    li.append(inp,up,dn,x);ul.append(li);
+  });
+  const r=el('div','acts');
+  r.append(btn('Añadir paso','',()=>{const s={id:nid(),text:'Nuevo paso',done:false};t.steps.push(s);persist(t);render();setTimeout(()=>{const e=document.getElementById('ed-'+s.id);if(e){e.focus();e.select()}},0)}));
+  r.append(btn(t.steps.length?'Volver a dividir con IA':'Dividir con IA','ghost',()=>splitTask(t.id)));
+  w.append(ti,ul,r);return w;
+}
+async function aiSteps(prompt){const r=await ask(prompt);const p=Array.isArray(r?.pasos)?r.pasos.map(x=>String(x).trim()).filter(Boolean):[];if(!p.length)throw{};return p.slice(0,12).map(x=>({id:nid(),text:x.slice(0,200),done:false}))}
+const splitPrompt=title=>`${TBASE}
+
+Quiere hacer esta tarea y le cuesta arrancar: """${title}"""
+
+Divídela en entre 3 y 8 pasos concretos y físicos, de 2 a 5 minutos cada uno, en el orden en que se hacen. El primer paso tiene que ser ridículamente fácil (por ejemplo: «Levántate y ve hasta el armario»). Cada paso empieza con un verbo en imperativo, en segunda persona, y tiene menos de 12 palabras. Sin consejos generales ni frases de ánimo.
+
+Responde SOLO con JSON: {"pasos":["...","..."]}`;
+async function splitTask(id){
+  const t=byId(id);if(!t)return;const ms=()=>$$(`[data-m="${id}"]`);
+  ms().forEach(x=>x.textContent='Dividiendo…');
+  try{const steps=await aiSteps(splitPrompt(t.title));const t2=byId(id);if(!t2)return;t2.steps=steps;persist(t2);render()}
+  catch(e){ms().forEach(x=>setErr(x,e))}
+}
+function newTask(title,steps){const t={id:nid(),title:title.slice(0,200),steps:steps||[],today:false,done:false,created:now(),updated:now()};createdHere.add(t.id);tasks.push(t);persist(t);return t}
+$('#t-add').onclick=()=>{const v=$('#t-new').value.trim();if(!v){flash('Escribe primero lo que tienes en la cabeza.');$('#t-new').focus();return}newTask(v);$('#t-new').value='';flash('Guardada. Cuando quieras, divídela o elígela para hoy.');render()};
+$('#t-split').onclick=async()=>{
+  const v=$('#t-new').value.trim(),b=$('#t-split');if(!v){flash('Escribe primero qué tienes que hacer.');$('#t-new').focus();return}
+  b.disabled=true;b.textContent='Dividiendo…';flash('');
+  try{const steps=await aiSteps(splitPrompt(v));newTask(v,steps);$('#t-new').value='';flash('Guardada y dividida. La tienes en «Dividir» y en «Hacer».');render()}
+  catch(e){setErr($('#t-msg'),e,' También puedes añadirla sin dividir y escribir los pasos tú.')}
+  finally{b.disabled=false;b.textContent='Guardar y dividir en pasos'}
+};
+$('#t-new').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#t-add').click()}});
+
+/* modo un paso */
+const fx={id:null,dur:300,left:300,end:0,timer:null,ac:null},CIRC=2*Math.PI*88;
+$('#fx-pre').innerHTML=[5,10,15,25].map(m=>`<button class="btn" data-m="${m}">${m} min</button>`).join('');
+$$('#fx-pre button').forEach(b=>b.onclick=()=>{stopT();fx.dur=fx.left=+b.dataset.m*60;$('#fx-msg').textContent='';drawT()});
+function cur(){const t=byId(fx.id);if(!t)return{};const i=t.steps.findIndex(s=>!s.done);return{t,i,s:t.steps[i]}}
+function openFx(id){fx.id=id;$('#fx').hidden=false;document.body.style.overflow='hidden';$('#fx-msg').textContent='';drawFx();drawT();$('#fx-done').focus()}
+function closeFx(){fx.id=null;stopT();fx.left=fx.dur;$('#fx').hidden=true;document.body.style.overflow='';render()}
+function drawFx(){
+  const {t,i,s}=cur();if(!t){closeFx();return}
+  $('#fx-task').textContent=t.title;
+  if(!s){$('#fx-n').textContent='Tarea terminada';$('#fx-step').textContent='Hecho. Ya está.';$('#fx-done').textContent='Volver';$('#fx-hard').hidden=$('#fx-skip').hidden=true;return}
+  $('#fx-n').textContent=`Paso ${i+1} de ${t.steps.length}`;$('#fx-step').textContent=s.text;$('#fx-done').textContent='Hecho';
+  $('#fx-hard').hidden=false;$('#fx-skip').hidden=t.steps.filter(x=>!x.done).length<2;
+}
+$('#fx-close').onclick=closeFx;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&fx.id)closeFx()});
+$('#fx-done').onclick=()=>{const {t,s}=cur();if(!t||!s){closeFx();return}s.done=true;logEv('pasos');if(t.steps.every(x=>x.done)){t.done=true;t.today=false;stopT();logEv('tareas')}persist(t);$('#fx-msg').textContent='';drawFx();render()};
+$('#fx-skip').onclick=()=>{const {t,i,s}=cur();if(!s)return;t.steps.splice(i,1);t.steps.push(s);persist(t);$('#fx-msg').textContent='Lo dejamos para el final.';drawFx()};
+$('#fx-hard').onclick=async()=>{
+  const {t,s}=cur();if(!s)return;logEv('cuesta');const b=$('#fx-hard'),id=t.id,sid=s.id;b.disabled=true;$('#fx-msg').textContent='Buscando pasos más pequeños…';
+  try{
+    const steps=await aiSteps(`${TBASE}
+
+Está haciendo la tarea «${t.title}» y se ha atascado en este paso: """${s.text}"""
+
+Divide SOLO ese paso en 2 a 4 pasos todavía más pequeños y fáciles, de 1 a 3 minutos. El primero, casi sin esfuerzo. Imperativo, segunda persona, menos de 12 palabras cada uno.
+
+Responde SOLO con JSON: {"pasos":["..."]}`);
+    const t2=byId(id);const j=t2?t2.steps.findIndex(x=>x.id===sid):-1;if(j<0)return;
+    t2.steps.splice(j,1,...steps);persist(t2);$('#fx-msg').textContent=`Lo he partido en ${steps.length} pasos más pequeños.`;drawFx();
+  }catch(e){setErr($('#fx-msg'),e)}
+  finally{b.disabled=false}
+};
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function drawT(){$('#fx-time').textContent=fmt(fx.left);$('#fx-arc').style.strokeDashoffset=CIRC*(1-fx.left/fx.dur);$$('#fx-pre button').forEach(b=>b.classList.toggle('on',+b.dataset.m*60===fx.dur));$('#fx-play').textContent=fx.timer?'Pausar':(fx.left>0&&fx.left<fx.dur?'Continuar':'Iniciar')}
+function stopT(){if(fx.timer){clearInterval(fx.timer);fx.timer=null}}
+$('#fx-play').onclick=()=>{
+  if(fx.timer){fx.left=(fx.end-now())/1000;stopT();drawT();return}
+  if(fx.left<=0)fx.left=fx.dur;
+  try{fx.ac=fx.ac||new(window.AudioContext||window.webkitAudioContext)();fx.ac.resume()}catch{}
+  fx.end=now()+fx.left*1000;fx.timer=setInterval(tick,250);$('#fx-msg').textContent='';drawT();
+};
+$('#fx-reset').onclick=()=>{stopT();fx.left=fx.dur;drawT()};
+function tick(){fx.left=(fx.end-now())/1000;if(fx.left<=0){fx.left=0;stopT();beep();$('#fx-msg').textContent='Tiempo cumplido. Puedes parar aquí o darte otro rato.'}drawT()}
+function beep(){try{const a=fx.ac;if(!a)return;[0,.35,.7].forEach(d=>{const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+d;o.frequency.value=660;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.25);o.connect(g).connect(a.destination);o.start(s);o.stop(s+.3)})}catch{}}
+
+/* hoy */
+function renderHoy(today){
+  const box=$('#hoy-tasks');box.replaceChildren();
+  if(!today.length){
+    if(tasks.some(t=>!t.done)){const b=el('button','go'),dv=el('div'),i=el('i');i.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h10M5 18h6"/></svg>';dv.append(el('b','','Elige tus tareas de hoy'),el('span','','Tienes tareas anotadas. Elige como mucho 3.'));b.append(i,dv);b.onclick=()=>{setTab('tar','priorizar');go('tareas')};box.append(el('h3','sec','Tus tareas de hoy'),b)}
+    return;
+  }
+  box.append(el('h3','sec','Tus tareas de hoy'));
+  today.forEach(t=>{const {n,d}=prog(t);const b=el('button','go'),dv=el('div'),i=el('i');i.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';dv.append(el('b','',t.title),el('span','',n?`${d} de ${n} pasos`:'Sin dividir todavía'));b.append(i,dv);b.onclick=()=>{if(n)openFx(t.id);else{setTab('tar','dividir');go('tareas')}};box.append(b)});
+}
+
+/* invitada: crear cuenta, salir */
+['inv-crear','c-inv-crear'].forEach(i=>{const b=document.getElementById(i);if(b)b.onclick=()=>window.atipicaCuenta&&window.atipicaCuenta()});
+$('#inv-salir').onclick=()=>{$('#inv-conf').hidden=false};
+$('#inv-no').onclick=()=>{$('#inv-conf').hidden=true};
+$('#inv-si').onclick=()=>window.atipicaSalirInvitada&&window.atipicaSalirInvitada();
+
+/* pasar tareas de invitada a la cuenta (solo con permiso; se borran del dispositivo solo si todo ha ido bien) */
+const GK='atipica.invitada.tareas';
+function guestTasks(){try{const a=JSON.parse(localStorage.getItem(GK)||'[]');return Array.isArray(a)?a.filter(t=>t&&typeof t.id==='string'&&/^[a-z0-9]{4,64}$/i.test(t.id)&&typeof t.title==='string'&&Array.isArray(t.steps)):[]}catch{return[]}}
+let impNo=false;
+function renderImport(){
+  const list=window.ATIPICA_INVITADA?[]:guestTasks(),n=list.length;
+  $$('.imp-t').forEach(p=>p.textContent=`Tienes ${n} tarea${n===1?'':'s'} que creaste como invitada en este dispositivo. ¿Quieres pasarla${n===1?'':'s'} a tu cuenta? Solo se pasarán si dices que sí.`);
+  $('#perf-imp').classList.toggle('on',n>0);$('#hoy-imp').classList.toggle('on',n>0&&!impNo);
+}
+$('#imp-no').onclick=()=>{impNo=true;renderImport()};
+$$('.imp-si').forEach(b=>b.onclick=async()=>{
+  const list=guestTasks();if(!list.length)return;const ms=$$('.imp-m');
+  $$('.imp-si').forEach(x=>x.disabled=true);ms.forEach(m=>m.textContent='Pasando tus tareas…');
+  let ok=false;try{ok=window.atipicaImport?await window.atipicaImport(list):false}catch{ok=false}
+  $$('.imp-si').forEach(x=>x.disabled=false);
+  if(ok){try{localStorage.removeItem(GK)}catch{}ms.forEach(m=>m.textContent=`Hecho: ${list.length} tarea${list.length===1?'':'s'} en tu cuenta.`);setTimeout(renderImport,2500)}
+  else ms.forEach(m=>m.textContent='No se han podido pasar todas. No he borrado nada: tus tareas siguen guardadas en este dispositivo. Inténtalo de nuevo en un momento.');
+});
+renderImport();
+
+/* ayudas de IA que quedan hoy */
+function refreshUso(){if(!window.atipicaUso)return;const L=window.ATIPICA_LIMITE||20;window.atipicaUso().then(u=>{if(typeof u==='number')$('#hoy-ia').textContent=`Te quedan ${Math.max(0,L-u)} de ${L} ayudas de IA hoy`+(window.ATIPICA_INVITADA?' como invitada.':'.')}).catch(()=>{})}
+addEventListener('hashchange',()=>{if((location.hash.slice(1)||'hoy')==='hoy')refreshUso()});
+refreshUso();
+
+/* copia de seguridad */
+$('#t-exp').onclick=()=>{const txt=JSON.stringify({app:'atipica',v:1,tareas:tasks});navigator.clipboard.writeText(txt).then(()=>{$('#t-bkmsg').textContent='Copiado. Pégalo en una nota o un email para guardarlo.'},()=>{$('#t-imp').value=txt;$('#t-imp').select();$('#t-bkmsg').textContent='No he podido copiarlo automáticamente: está en el cuadro de abajo, cópialo tú.'})};
+$('#t-impb').onclick=()=>{
+  let d=null;try{d=JSON.parse($('#t-imp').value)}catch{}
+  const arr=Array.isArray(d?.tareas)?d.tareas:null;if(!arr){$('#t-bkmsg').textContent='Eso no parece una copia de Atípica.';return}
+  const okId=x=>typeof x==='string'&&/^[a-z0-9]{4,40}$/i.test(x);let n=0;
+  arr.forEach(x=>{if(!x||typeof x.title!=='string'||tasks.some(t=>t.id===x.id))return;
+    const t={id:okId(x.id)?x.id:nid(),title:x.title.slice(0,200),steps:(Array.isArray(x.steps)?x.steps:[]).filter(s=>s&&typeof s.text==='string').map(s=>({id:okId(s.id)?s.id:nid(),text:s.text.slice(0,200),done:!!s.done})),today:false,done:!!x.done,created:+x.created||now(),updated:now()};
+    createdHere.add(t.id);tasks.push(t);persist(t);n++});
+  $('#t-imp').value='';$('#t-bkmsg').textContent=n?`Recuperadas ${n} tareas.`:'No había tareas nuevas en la copia.';render();
+};
+setStatus('local');render();
+
+/* listas privadas genéricas (ciclo, eventos) */
+function makeList(sub,lk){
+  const L={items:[],mode:'local',col:null,chain:{},onChange:null},here=new Set(),NOLOCAL=!!window.ATIPICA_INVITADA;
+  if(!NOLOCAL)try{const a=JSON.parse(localStorage.getItem(lk)||'[]');if(Array.isArray(a))L.items=a.filter(x=>x&&typeof x.id==='string')}catch{}
+  const saveLocal=()=>{if(NOLOCAL)return;try{localStorage.setItem(lk,JSON.stringify(L.items))}catch{}};
+  const ch=()=>{if(L.onChange)L.onChange()};
+  const write=o=>{const d=JSON.parse(JSON.stringify(o));L.chain[o.id]=(L.chain[o.id]||Promise.resolve()).then(()=>L.col.doc(o.id).set(d)).catch(()=>{})};
+  L.get=id=>L.items.find(x=>x.id===id);
+  L.put=o=>{here.add(o.id);const i=L.items.findIndex(x=>x.id===o.id);if(i<0)L.items.push(o);else L.items[i]=o;if(L.mode==='db')write(o);else saveLocal();ch()};
+  L.del=id=>{L.items=L.items.filter(x=>x.id!==id);if(L.mode==='db')L.chain[id]=(L.chain[id]||Promise.resolve()).then(()=>L.col.doc(id).delete()).catch(()=>{});else saveLocal();ch()};
+  (async()=>{try{
+    const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!d||!u)return;
+    const uid=await u.id();if(!uid)return;const c=d.collection('data/users/'+uid+'/lists/'+sub);let first=true;
+    c.onSnapshot(snap=>{
+      if(first&&snap.metadata&&snap.metadata.fromCache)return;
+      const remote=snap.docs.map(x=>x.data()).filter(x=>x&&typeof x.id==='string').map(x=>JSON.parse(JSON.stringify(x)));
+      if(first){first=false;L.col=c;L.mode='db';const ids=new Set(remote.map(r=>r.id));const pend=L.items.filter(t=>!ids.has(t.id)&&here.has(t.id));L.items=remote.concat(pend);pend.forEach(write)}
+      else L.items=remote;
+      ch();
+    },()=>{});
+  }catch{}})();
+  return L;
+}
+
+/* fechas */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dd=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const fmtD=s=>pd(s).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
+const fmtN=s=>pd(s).toLocaleDateString('es-ES');
+const isDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+const r1=x=>Math.round(x*10)/10,nf=x=>String(r1(x)).replace('.',',');
+
+const CY=makeList('ciclo','atipica.ciclo.v1'),EV=makeList('eventos','atipica.eventos.v1');
+CY.onChange=EV.onChange=()=>renderCiclo();
+
+/* eventos que ya genera la app */
+function logEv(field){
+  const t=today(),id='e-'+t,o=Object.assign({id,date:t,cuesta:0,pasos:0,tareas:0,bateria:false},EV.get(id)||{});
+  if(field==='bateria'){if(o.bateria)return;o.bateria=true}else o[field]=(o[field]||0)+1;
+  EV.put(o);
+}
+
+/* ciclo: cálculos */
+const PH={me:'menstrual',fo:'folicular',ov:'ovulatoria',lu:'lútea'};
+const PHK=['me','fo','ov','lu'];
+const periods=()=>CY.items.filter(x=>x.id.startsWith('r-')&&isDate(x.start)).sort((a,b)=>a.start<b.start?-1:1);
+const irregular=()=>!!CY.get('ajustes')?.irregular;
+function stats(){
+  const P=periods(),lens=[];
+  for(let i=1;i<P.length;i++){const l=dd(P[i-1].start,P[i].start);if(l>=15&&l<=60)lens.push(l)}
+  const rec=lens.slice(-6),avg=rec.length?Math.round(rec.reduce((a,b)=>a+b,0)/rec.length):28;
+  const pl=P.filter(p=>isDate(p.end)).map(p=>dd(p.start,p.end)+1).filter(x=>x>0&&x<15).slice(-6);
+  const avgP=pl.length?Math.round(pl.reduce((a,b)=>a+b,0)/pl.length):5;
+  return {P,avg,avgP,known:rec.length};
+}
+function phaseOf(date,S){
+  const P=S.P;let k=-1;for(let i=0;i<P.length;i++)if(P[i].start<=date)k=i;if(k<0)return null;
+  const p=P[k],day=dd(p.start,date)+1,next=P[k+1];
+  if(!next&&day>60)return null;
+  const L=next?dd(p.start,next.start):S.avg;
+  if((next&&(L<15||L>60))||(!next&&irregular()))return {day,ph:null,L};
+  const plen=Math.min(isDate(p.end)?dd(p.start,p.end)+1:S.avgP,L),ov=L-14;
+  return {day,L,ph:day<=plen?'me':day<ov-1?'fo':day<=ov+1?'ov':'lu'};
+}
+function openPeriod(S){const p=S.P[S.P.length-1];if(!p||isDate(p.end))return null;const n=dd(p.start,today());return n>=0&&n<=9?p:null}
+
+/* textos con fuentes */
+const INFO={
+  me:['Durante la regla','Además del dolor, muchas mujeres autistas describen más sobrecarga sensorial, ansiedad y niebla mental estos días. En el TDAH, un estudio que siguió a 97 universitarias vio que los síntomas empeoran justo antes y durante la regla.',[['Menstruación en personas autistas (estudio cualitativo)','https://pmc.ncbi.nlm.nih.gov/articles/PMC12461069/'],['TDAH y regla (Scientific American)','https://www.scientificamerican.com/article/adhd-symptoms-can-fluctuate-with-the-menstrual-cycle/']]],
+  fo:['Fase folicular','Los estrógenos van subiendo y muchas mujeres notan más energía y claridad. Aun así, un estudio pequeño vio también más síntomas de TDAH al principio de esta fase.',[['Hormonas y síntomas de TDAH a lo largo del ciclo','https://pmc.ncbi.nlm.nih.gov/articles/PMC5803442/']]],
+  ov:['Alrededor de la ovulación','Los estrógenos llegan a su punto más alto. En un estudio con adolescentes con TDAH, la hiperactividad era mayor en estos días.',[['Estudio con adolescentes (Universidad de Kentucky)','https://uknowledge.uky.edu/psychology_etds/260']]],
+  lu:['Fase lútea','Al final de esta fase, antes de la regla, las hormonas bajan rápido. En el TDAH es cuando más se describe que empeoran la concentración, el ánimo y el efecto de la medicación. Además, las mujeres con TDAH tienen más riesgo de TDPM, una forma intensa del síndrome premenstrual. Si cada mes estos días son muy duros, merece la pena comentarlo con tu médica.',[['Revisión: ciclo menstrual y TDAH','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12786913/'],['TDAH y TDPM (British Journal of Psychiatry)','https://pmc.ncbi.nlm.nih.gov/articles/PMC7617793/']]],
+  gen:['Ciclo y neurodivergencia','Cada vez más estudios relacionan el ciclo con cambios en la concentración, el ánimo y la sensibilidad en mujeres neurodivergentes. Cuando la app sepa en qué fase estás, aquí verás qué suele pasar en ella.',[['Revisión: ciclo menstrual y TDAH','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12786913/']]]
+};
+const SINT=[
+  ['dolor','Dolor','<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],
+  ['migrana','Migraña','<circle cx="12" cy="12" r="9"/><path d="M7 13l2-3 2 5 2-5 2 3"/>'],
+  ['insomnio','Insomnio','<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'],
+  ['sensorial','Sobrecarga','<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'],
+  ['niebla','Niebla mental','<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>'],
+  ['irritable','Irritable','<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 2 3 4"/>'],
+  ['agotada','Agotada','<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M6 10v4"/>'],
+  ['ansiedad','Ansiedad','<path d="M3 12h4l2-5 4 10 2-5h6"/>']
+];
+const SNAME=Object.fromEntries(SINT.map(s=>[s[0],s[1]]));
+$('#c-sint').innerHTML=SINT.map(s=>`<button class="ico" data-s="${s[0]}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${s[2]}</svg>${s[1]}</button>`).join('');
+$$('#c-sint .ico').forEach(b=>b.onclick=()=>{
+  const t=today(),id='s-'+t,o=Object.assign({id,date:t,s:[]},CY.get(id)||{}),k=b.dataset.s;
+  o.s=o.s.includes(k)?o.s.filter(x=>x!==k):o.s.concat(k);
+  if(o.s.length)CY.put(o);else CY.del(id);
+});
+const cmsg=t=>{$('#c-msg').textContent=t};
+
+/* ciclo: pintar */
+let cDel=null;
+function renderCiclo(){
+  const S=stats(),t=today(),f=phaseOf(t,S),irr=irregular();
+  const now=$('#c-now');now.replaceChildren();
+  if(!f){now.append(el('p','day','Empezamos cuando quieras'),el('p','meta','Pulsa «Me ha venido hoy» el primer día de tu próxima regla, o añade fechas pasadas en «Historial y fechas». Con dos o tres reglas, la app ya calcula tu ciclo.'))}
+  else{
+    now.append(el('p','day',`Día ${f.day} de tu ciclo`));
+    if(f.ph){
+      now.append(el('p','ph',`Fase ${PH[f.ph]} (estimada)`),track(f,S));
+      const nx=addD(S.P[S.P.length-1].start,S.avg),n=dd(t,nx);
+      now.append(el('p','meta',n>0?`Próxima regla: hacia el ${fmtD(nx)} (en ${n} día${n===1?'':'s'}).`:n===0?'Según tu media, la regla podría venir hoy.':`Según tu media, se retrasa ${-n} día${n===-1?'':'s'}. Es normal que varíe.`));
+      if(S.known<2)now.append(el('p','meta','Con pocas fechas, la previsión es aproximada.'));
+    }else if(irr)now.append(el('p','meta','Has indicado ciclos irregulares o perimenopausia, así que no hago previsiones.'));
+  }
+  const bx=$('#c-btns');bx.replaceChildren();const op=openPeriod(S);
+  bx.append(op?btn('Ya se ha ido','pri',()=>{CY.put(Object.assign({},op,{end:t}));cmsg(`Anotado: regla de ${dd(op.start,t)+1} días.`)})
+             :btn('Me ha venido hoy','pri',()=>{CY.put({id:'r-'+t,start:t,end:null});cmsg('Anotado. Hoy es el día 1.')}));
+  const sd=(CY.get('s-'+t)||{}).s||[];
+  $$('#c-sint .ico').forEach(b=>b.setAttribute('aria-pressed',sd.includes(b.dataset.s)));
+  const I=INFO[f&&f.ph?f.ph:'gen'],info=$('#c-info');info.replaceChildren(el('h4','',I[0]),el('p','txt',I[1]));
+  const src=el('p','meta','Información general basada en estudios; cada mujer es distinta. Fuentes:');
+  I[2].forEach(([n,u])=>{const a=el('a','',n);a.href=u;a.target='_blank';a.rel='noopener';src.append(a)});info.append(src);
+  renderPat(S);renderHist(S);
+  $('#c-irr').textContent=irr?'Ciclos irregulares o perimenopausia: sí (pulsa para quitarlo)':'¿Ciclos irregulares o perimenopausia? Pulsa para indicarlo';
+  $('#c-irr').setAttribute('aria-pressed',irr);
+  renderHoyCiclo(S,f,op);
+}
+function track(f,S){
+  const L=f.L||S.avg,plen=Math.min(S.avgP,L),ov=L-14,w=el('div','track');w.setAttribute('aria-hidden','true');
+  [['me',plen],['fo',ov-2-plen],['ov',3],['lu',L-ov-1]].forEach(([k,n])=>{if(n<=0)return;const s=el('span',k,n/L>.14?PH[k][0].toUpperCase()+PH[k].slice(1):'');s.style.width=(n/L*100)+'%';w.append(s)});
+  const i=el('i');i.style.left=Math.min(99.5,(f.day-.5)/L*100)+'%';w.append(i);return w;
+}
+function agg(S){
+  const A=Object.fromEntries(PHK.map(k=>[k,{n:0,c:0,t:0,b:0,s:{}}]));
+  EV.items.filter(e=>isDate(e.date)).forEach(e=>{const f=phaseOf(e.date,S);if(!f||!f.ph)return;const a=A[f.ph];a.n++;a.c+=+e.cuesta||0;a.t+=+e.tareas||0;a.b+=e.bateria?1:0});
+  CY.items.filter(x=>x.id.startsWith('s-')&&isDate(x.date)).forEach(x=>{const f=phaseOf(x.date,S);if(!f||!f.ph)return;(x.s||[]).forEach(k=>{A[f.ph].s[k]=(A[f.ph].s[k]||0)+1})});
+  return A;
+}
+function insights(A){
+  const out=[],ok=PHK.filter(k=>A[k].n>=4);if(ok.length<2)return out;
+  const rate=(k,m)=>A[k][m]/A[k].n;
+  const cmp=(m,fn)=>{const s=ok.slice().sort((a,b)=>rate(b,m)-rate(a,m)),hi=s[0],lo=s[s.length-1],h=rate(hi,m),l=rate(lo,m);if(h>0&&h>=1.5*l)out.push(fn(hi,lo,h,l))};
+  cmp('c',(hi,lo,h,l)=>l>0?`En tu fase ${PH[hi]} pulsas «Esto me cuesta» ${nf(h/l)} veces más que en la ${PH[lo]}.`:`Pulsas «Esto me cuesta» sobre todo en tu fase ${PH[hi]}.`);
+  cmp('t',(hi,lo,h,l)=>`En tu fase ${PH[lo]} terminas menos tareas: ${nf(l)} al día, frente a ${nf(h)} en la ${PH[hi]}.`);
+  cmp('b',(hi)=>`Los días de batería baja se concentran en tu fase ${PH[hi]}.`);
+  return out;
+}
+function renderPat(S){
+  const box=$('#c-pat');box.replaceChildren();
+  const cycles=Math.max(0,S.P.length-1),used=EV.items.length;
+  if(cycles<2||used<20){box.append(el('p','empty',`Todavía no hay datos suficientes. Hacen falta al menos 2 ciclos completos y unos 20 días con actividad en la app (llevas ${cycles} ciclo${cycles===1?'':'s'} y ${used} día${used===1?'':'s'}). Los patrones salen solos de lo que ya haces: tareas terminadas, «Esto me cuesta» y batería baja.`));return}
+  const A=agg(S);
+  insights(A).forEach(s=>box.append(el('p','ins',s)));
+  const block=(title,m,fmtv)=>{box.append(el('p','pat-h',title));const w=el('div','pat');const vals=PHK.map(k=>A[k].n>=3?A[k][m]/A[k].n:null),mx=Math.max(...vals.filter(v=>v!=null),0.0001);
+    PHK.forEach((k,i)=>{const r=el('div','r'),b=el('div','b'),bar=el('i');bar.style.width=vals[i]==null?'0%':(vals[i]/mx*100)+'%';b.append(bar);r.append(el('span','',PH[k][0].toUpperCase()+PH[k].slice(1)),b,el('span','',vals[i]==null?'—':fmtv(vals[i])));w.append(r)});box.append(w)};
+  block('Tareas terminadas por día','t',v=>nf(v));
+  block('«Esto me cuesta» por día','c',v=>nf(v));
+  block('Días de batería baja','b',v=>Math.round(v*100)+'%');
+  box.append(el('p','meta','«—» significa que aún hay menos de 3 días con actividad en esa fase.'));
+}
+function renderHist(S){
+  const box=$('#c-hist');box.replaceChildren();
+  if(!S.P.length){box.append(el('p','empty','Aún no hay fechas.'));return}
+  box.append(el('p','meta',`Ciclo medio: ${S.avg} días${S.known?'':' (valor por defecto hasta tener dos reglas)'} · Regla media: ${S.avgP} días`));
+  const ul=el('ul','hist');
+  S.P.slice().reverse().forEach((p,ri)=>{
+    const i=S.P.length-1-ri,next=S.P[i+1],li=el('li'),parts=[fmtN(p.start)];
+    if(isDate(p.end))parts.push(`regla de ${dd(p.start,p.end)+1} días`);
+    if(next)parts.push(`ciclo de ${dd(p.start,next.start)} días`);
+    li.append(el('span','',parts.join(' · ')));
+    if(cDel===p.id){const a=el('span');a.append(btn('Sí, borrar','pri',()=>{cDel=null;CY.del(p.id)}),btn('No','',()=>{cDel=null;renderCiclo()}));li.append(a)}
+    else li.append(btn('Borrar','ghost',()=>{cDel=p.id;renderCiclo()}));
+    ul.append(li);
+  });
+  box.append(ul);
+}
+$('#c-fecha').max=today();
+$('#c-add').onclick=()=>{
+  const v=$('#c-fecha').value,m=$('#c-hmsg');
+  if(!isDate(v)){m.textContent='Elige primero una fecha.';return}
+  if(v>today()){m.textContent='La fecha no puede ser futura.';return}
+  if(CY.get('r-'+v)){m.textContent='Esa fecha ya está anotada.';return}
+  CY.put({id:'r-'+v,start:v,end:null});$('#c-fecha').value='';m.textContent=`Añadida: ${fmtD(v)}.`;
+};
+$('#c-irr').onclick=()=>{const o=Object.assign({id:'ajustes'},CY.get('ajustes')||{});o.irregular=!o.irregular;CY.put(o)};
+$('#c-copy').onclick=()=>{
+  const S=stats(),A=agg(S),L=[`Resumen de mi ciclo (Atípica), ${new Date().toLocaleDateString('es-ES')}`,'',`Duración media del ciclo: ${S.avg} días${S.known?` (últimos ${Math.min(S.known,6)} ciclos)`:''}`,`Duración media de la regla: ${S.avgP} días`,`Ciclos irregulares o perimenopausia: ${irregular()?'sí':'no'}`,'','Últimas reglas:'];
+  S.P.slice(-8).reverse().forEach(p=>{const i=S.P.indexOf(p),n=S.P[i+1];L.push(`- ${fmtN(p.start)}${isDate(p.end)?`, ${dd(p.start,p.end)+1} días de regla`:''}${n?`, ciclo de ${dd(p.start,n.start)} días`:''}`)});
+  L.push('','Síntomas anotados por fase:');let any=false;
+  PHK.forEach(k=>{const e=Object.entries(A[k].s).sort((a,b)=>b[1]-a[1]);if(e.length){any=true;L.push(`- ${PH[k]}: ${e.map(([s,n])=>`${SNAME[s]||s} (${n})`).join(', ')}`)}});
+  if(!any)L.push('- Ninguno');
+  const ins=insights(A);L.push('','Patrones:');(ins.length?ins:['Aún sin datos suficientes.']).forEach(s=>L.push('- '+s));
+  L.push('','Fases estimadas a partir de las fechas; no es un diagnóstico.');
+  const txt=L.join('\n');
+  navigator.clipboard.writeText(txt).then(()=>{$('#c-cmsg').textContent='Copiado. Pégalo en una nota o un email.'},()=>{$('#c-cmsg').textContent=txt});
+};
+function renderHoyCiclo(S,f,op){
+  const box=$('#hoy-ciclo');box.replaceChildren();if(!f)return;
+  let txt=null;
+  if(op)txt=`Día ${dd(op.start,today())+1} de la regla`;
+  else if(f.ph&&!irregular()){const n=dd(today(),addD(S.P[S.P.length-1].start,S.avg));if(n>=0&&n<=3)txt=n===0?'La regla podría venir hoy':`Probablemente te venga en ${n} día${n===1?'':'s'}`}
+  if(!txt)return;
+  const b=el('button','go'),i=el('i'),dv=el('div');i.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16"/></svg>';
+  dv.append(el('b','',txt),el('span','',f.ph?'Fase '+PH[f.ph]:'Ciclo'));b.append(i,dv);b.onclick=()=>{setTab('cic','registro');go('ciclo')};box.append(b);
+}
+
+/* batería baja */
+const BK='atipica.bateria';
+const calmOn=()=>{try{return localStorage.getItem(BK)===today()}catch{return false}};
+function setCalm(on){try{on?localStorage.setItem(BK,today()):localStorage.removeItem(BK)}catch{}document.documentElement.classList.toggle('calm',on);if(on){logEv('bateria');go('hoy')}renderCalm();scrollTo(0,0)}
+function renderCalm(){
+  const box=$('#calm-task');if(!box)return;box.replaceChildren();
+  const act=tasks.filter(t=>!t.done),t=act.find(x=>x.today)||act[0];
+  if(!t)box.append(el('p','empty','No hay nada pendiente. Hoy toca descansar.'));
+  else{const s=t.steps.find(x=>!x.done),c=el('article','res'),a=el('div','acts');c.append(el('h4','',t.title),el('p','txt',s?s.text:'Sin pasos: con empezar ya vale.'));a.append(btn(s?'Empezar':'Ver tarea','pri',()=>s?openFx(t.id):go('tareas')));c.append(a);box.append(c)}
+  const m=$('#calm-msgs');if(!m.children.length)m.append(card('Cancelar','Hoy no tengo energía y no voy a poder [ir / hacerlo]. Te escribo cuando pueda.',true),card('Pedir tiempo','Necesito un poco más de tiempo para esto. ¿Te va bien si te respondo [mañana]?',true));
+}
+$('#batt-top').onclick=()=>setCalm(true);$('#calm-off').onclick=()=>setCalm(false);
+document.documentElement.classList.toggle('calm',calmOn());
+renderCalm();renderCiclo();
+
+/* Regular: ayuda inmediata sin IA y, si se pide, ampliación con IA */
+const RIESGO=/suicid|quitarme la vida|quitarse la vida|matarme|no quiero (seguir )?vivir|ganas de morir|quiero morir(me)?|hacerme da[ñn]o|autolesi|cortarme las venas|mejor muerta|desaparecer del mundo/i;
+const SAFE_TXT='Si estás pensando en hacerte daño o en quitarte la vida, no tienes que pasarlo sola.';
+function showSafe(box){
+  const b=box||$('#rg-safe');if(!b||b.querySelector('.safe'))return;
+  const d=el('div','safe');d.setAttribute('role','note');
+  const p1=el('p','',SAFE_TXT);p1.style.margin='0 0 8px';
+  const p2=el('p','');p2.style.margin='0';
+  const a1=el('a','','024');a1.href='tel:024';const a2=el('a','','112');a2.href='tel:112';
+  p2.append('Llama al ',a1,' (gratis, a cualquier hora, atención a la conducta suicida). Si hay peligro ahora mismo, llama al ',a2,'.');
+  d.append(p1,p2);b.prepend(d);
+}
+const REG='Eres la ayudante de «Atípica», una app para mujeres adultas neurodivergentes (autismo, TDAH y otras). Ahora está en un momento de sobrecarga, sin energía o con la cabeza llena. Responde en castellano de España, con frases cortas, concretas y respetuosas. Nada de frases motivacionales, «respira hondo», «piensa en positivo», «sé amable contigo misma» ni consejos genéricos: solo acciones prácticas que se puedan hacer ya, adaptadas a la neurodivergencia (necesidades sensoriales, poca energía para decidir, dificultad para empezar). No hagas diagnósticos ni interpretes su estado emocional. Campo «riesgo»: pon true SOLO si el texto expresa de forma explícita ideas de quitarse la vida, de hacerse daño o un peligro físico inmediato. Estar agotada, saturada, llorar, tener una crisis sensorial, decir «no puedo más» o «estoy fatal» NO es riesgo: en esos casos, false.';
+const listCard=(title,items)=>{const d=el('article','res rg-l');d.append(el('h4','',title));const u=el('ul');(items||[]).forEach(x=>u.append(el('li','',x)));d.append(u);return d};
+
+let rgSel='';
+function rgShow(k){
+  rgSel=k;$('#rg-opts').hidden=!!k;
+  $$('.rg-p').forEach(p=>p.classList.toggle('on',p.id==='rg-'+k));
+  $('#rg-safe').replaceChildren();scrollTo(0,0);
+  if(k==='estimulo')drawEst();
+  if(k==='energia')drawEnergia();
+  if(k==='cabeza')setTimeout(()=>$('#rg-c-txt').focus(),60);
+}
+$$('[data-rg]').forEach(b=>b.onclick=()=>rgShow(b.dataset.rg));
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='regular'&&rgSel)rgShow('')});
+
+/* Hay demasiado estímulo */
+const EST={
+  'Ruido':['Ponte auriculares o tapones, aunque no suene nada en ellos.','Aléjate de donde viene el ruido: otra habitación, el baño, el coche o la calle.','Si estás con gente, basta con: «Salgo un momento, ahora vuelvo».'],
+  'Luz':['Baja el brillo de la pantalla o apágala un rato.','Gafas de sol o gorra, también dentro si te hace falta.','Apaga las luces que puedas o busca una zona más en penumbra.'],
+  'Gente':['Busca un sitio donde estar sola unos minutos: el baño también vale.','No tienes que hablar ahora. Puedes decir: «Necesito un momento, ahora vuelvo».','Si no puedes irte, deja de participar: escuchar sin hablar también vale.'],
+  'Contacto o ropa':['Quítate o afloja lo que molesta: etiquetas, cinturón, pelo recogido, calcetines.','Pide espacio: «Ahora mismo no me va bien el contacto».','Si a ti te calma, busca presión firme: una manta pesada o una sudadera holgada.'],
+  'Olores':['Aléjate del olor o abre una ventana.','Acércate a la nariz algo con un olor tuyo y conocido: tu bufanda o tu manga.'],
+  'No lo sé':['Quita estímulos de todo tipo a la vez: sitio tranquilo, menos luz, auriculares y el móvil en silencio.','No hace falta saber qué ha sido para parar. Primero bajar estímulos; ya lo pensarás después.']
+};
+chips('#rg-e-chips','re',Object.keys(EST),'checkbox');
+$$('#rg-e-chips input').forEach(i=>i.onchange=drawEst);
+function drawEst(){
+  const box=$('#rg-e-out');box.replaceChildren();
+  const sel=vals('re');
+  if(!sel.length){box.append(card('Lo primero','Si puedes, vete a un sitio con menos estímulos, aunque sea unos minutos. Toca arriba lo que te satura y te digo qué hacer.'));return}
+  const seen=new Set();
+  sel.forEach(k=>EST[k].forEach(t=>{if(!seen.has(t)){seen.add(t);box.append(card(k,t))}}));
+}
+$('#rg-e-mas').onclick=()=>{$('#rg-e-box').hidden=false;$('#rg-e-mas').hidden=true;$('#rg-e-txt').focus()};
+$('#rg-e-go').onclick=()=>{
+  const t=$('#rg-e-txt').value.trim(),sel=vals('re');
+  if(RIESGO.test(t))showSafe();
+  const prompt=REG+`\n\nSituación: hay demasiado estímulo y está saturada.${sel.length?' Lo que le satura: '+sel.join(', ')+'.':''}${t?' Lo que cuenta: «'+t+'».':''}\nDa 2 o 3 acciones concretas para reducir estímulos ahora mismo en esa situación, y una frase corta que pueda decir a quien esté con ella si necesita irse o parar. Si algo le satura (por ejemplo, el ruido), no propongas nada de ese tipo (por ejemplo, música).\nDevuelve solo JSON: {"acciones":["..."],"frase":"...","riesgo":false}`;
+  run($('#rg-e-go'),$('#rg-e-msg'),$('#rg-e-ai'),'',prompt,(r,out)=>{
+    if(r.riesgo)showSafe();
+    out.append(listCard('Prueba esto',r.acciones));
+    if(r.frase)out.append(card('Si necesitas decirlo',r.frase,true));
+  },'normal');
+};
+
+/* No tengo energía */
+function drawEnergia(){
+  const box=$('#rg-n-out');if(box.children.length)return;
+  box.append(card('Hoy, solo lo imprescindible','Comer algo, beber agua y lo que de verdad no puede esperar. El resto puede esperar a mañana.'),
+             card('Descansar cuenta','Tumbarte un rato con poca luz y sin pantalla ya es descansar, aunque no duermas.'));
+}
+$('#rg-n-batt').onclick=()=>setCalm(true);
+$('#rg-n-mas').onclick=()=>{$('#rg-n-box').hidden=false;$('#rg-n-mas').hidden=true;$('#rg-n-txt').focus()};
+$('#rg-n-go').onclick=()=>{
+  const t=$('#rg-n-txt').value.trim(),m=$('#rg-n-msg');
+  if(!t){m.textContent='Escribe lo que tienes pendiente, aunque sea a medias.';return}
+  if(RIESGO.test(t))showSafe();
+  const prompt=REG+`\n\nSituación: no tiene energía. Lo que tiene pendiente hoy: «${t}».\nSepara lo imprescindible hoy (como mucho 2 cosas, y en su versión más pequeña posible) de lo que puede esperar. Si algo se puede delegar, cancelar o hacer a medias, dilo. Añade una forma realista de descansar hoy.\nDevuelve solo JSON: {"imprescindible":["..."],"puede_esperar":["..."],"descanso":"...","riesgo":false}`;
+  run($('#rg-n-go'),m,$('#rg-n-ai'),'',prompt,(r,out)=>{
+    if(r.riesgo)showSafe();
+    out.append(listCard('Imprescindible hoy',r.imprescindible));
+    const pe=r.puede_esperar||[];
+    if(pe.length){
+      const d=listCard('Puede esperar',pe),a=el('div','acts'),bm=el('div','msg');bm.setAttribute('role','status');
+      a.append(btn('Guardarlo para otro día','',()=>{pe.forEach(x=>newTask(x));render();bm.textContent=pe.length===1?'Guardado en Desbloquear.':`Guardadas ${pe.length} tareas en Desbloquear.`;a.remove()}));
+      d.append(a,bm);out.append(d);
+    }
+    if(r.descanso)out.append(card('Para descansar',r.descanso));
+  },'normal');
+};
+
+/* Tengo la cabeza llena */
+function paraHoy(title){const t=newTask(title);if(tasks.filter(x=>x.today&&!x.done).length<3){t.today=true;persist(t)}render();return t}
+function oneThing(box,title,step){
+  const d=el('article','res');d.append(el('h4','',step?'Céntrate solo en esto':'Esto primero'),el('p','txt',title));
+  if(step)d.append(el('p','small','Primer paso: '+step));
+  const a=el('div','acts'),m=el('div','msg');m.setAttribute('role','status');
+  a.append(btn('Guardar como tarea para hoy','pri',()=>{const t=paraHoy(title);if(step&&!t.steps.length){t.steps=[{id:nid(),text:step.slice(0,200),done:false}];persist(t);render()}m.textContent='Guardada en Desbloquear. Lo demás puede quedarse aquí fuera.';a.replaceChildren(btn('Ir a Desbloquear','',()=>{setTab('tar','hacer');go('tareas')}))}));
+  d.append(a,m);box.append(d);
+}
+$('#rg-c-go').onclick=()=>{
+  const t=$('#rg-c-txt').value.trim(),m=$('#rg-c-msg');
+  if(!t){m.textContent='Escribe primero lo que tienes en la cabeza.';return}
+  if(RIESGO.test(t))showSafe();
+  const prompt=REG+`\n\nSituación: tiene la cabeza llena. Esto es lo que ha soltado, tal cual: «${t}».\nOrdénalo en frases muy cortas: lo urgente (hay que hacerlo pronto), lo que puede esperar y lo que no depende de ella o no se puede hacer nada ahora. Después elige UNA sola cosa en la que centrarse ahora y su primer paso, muy pequeño y concreto.\nDevuelve solo JSON: {"urgente":["..."],"puede_esperar":["..."],"no_depende":["..."],"una_cosa":"...","primer_paso":"...","riesgo":false}`;
+  run($('#rg-c-go'),m,$('#rg-c-out'),'',prompt,(r,out)=>{
+    if(r.riesgo)showSafe();
+    if(r.una_cosa)oneThing(out,r.una_cosa,r.primer_paso);
+    if(r.urgente?.length)out.append(listCard('Urgente',r.urgente));
+    if(r.puede_esperar?.length)out.append(listCard('Puede esperar',r.puede_esperar));
+    if(r.no_depende?.length)out.append(listCard('No depende de ti ahora',r.no_depende));
+  },'normal');
+};
+$('#rg-c-yo').onclick=()=>{
+  const t=$('#rg-c-txt').value.trim(),m=$('#rg-c-msg'),out=$('#rg-c-out');out.replaceChildren();
+  if(!t){m.textContent='Escribe primero lo que tienes en la cabeza.';return}
+  if(RIESGO.test(t))showSafe();
+  const parts=t.split(/\n|[,;.]+\s|\s+y\s+(?=[a-záéíóúñ])/i).map(x=>x.trim()).filter(x=>x.length>2).slice(0,12);
+  m.textContent=parts.length>1?'Toca la que vas a hacer primero. Lo demás puede esperar.':'';
+  if(parts.length<2){oneThing(out,t.slice(0,200));return}
+  const w=el('div','chips');
+  parts.forEach(p=>{const b=el('button','btn',p);b.onclick=()=>{out.replaceChildren();m.textContent='';oneThing(out,p.slice(0,200))};w.append(b)});
+  out.append(w);
+};
+
+/* ¿No sabes por dónde empezar? */
+const DEST_H={
+  comunicar_decir:['Comunicar','Te ayudo a escribir lo que quieres decir.',()=>{setTab('msg','decir');go('mensajes')}],
+  comunicar_entender:['Comunicar','Te ayudo a entender un mensaje que te han mandado.',()=>{setTab('msg','entender');go('mensajes')}],
+  comunicar_preparar:['Comunicar','Tienes guiones para preparar conversaciones difíciles.',()=>{setTab('msg','guiones');go('mensajes')}],
+  desbloquear:['Desbloquear','Lo anotamos y lo dividimos en pasos pequeños.',(r)=>{setTab('tar','capturar');go('tareas');if(r?.tarea){const f=$('#t-new');f.value=r.tarea.slice(0,200);f.dispatchEvent(new Event('input',{bubbles:true}))}}],
+  regular_estimulo:['Regular','Hay demasiado estímulo.',()=>{go('regular');rgShow('estimulo')}],
+  regular_energia:['Regular','No tengo energía.',()=>{go('regular');rgShow('energia')}],
+  regular_cabeza:['Regular','Tengo la cabeza llena.',(r,txt)=>{go('regular');rgShow('cabeza');const f=$('#rg-c-txt');if(!f.value.trim())f.value=txt}],
+  conocerme:['Conocerme','Tu ciclo y lo que vas notando.',()=>{setTab('cic','registro');go('ciclo')}]
+};
+function hOptions(out){
+  const w=el('div','rg-list');
+  [['comunicar_decir','Comunicar'],['desbloquear','Desbloquear'],['regular_estimulo','Regular'],['conocerme','Conocerme']].forEach(([k,n])=>w.append(btn(n,'',()=>DEST_H[k][2](null,$('#h-q').value.trim()))));
+  out.append(w);
+}
+$('#h-go').onclick=()=>{
+  const t=$('#h-q').value.trim(),m=$('#h-msg'),out=$('#h-out');
+  if(!t){m.textContent='Escribe lo que te pasa o lo que necesitas, con tus palabras.';return}
+  out.replaceChildren();
+  if(RIESGO.test(t))showSafe(out);
+  const prompt=REG+`\n\nEstá en la pantalla de inicio y ha escrito: «${t}».\nElige la herramienta de Atípica que mejor le ayuda ahora: comunicar_decir (escribir o responder un mensaje, decir algo difícil), comunicar_entender (entender un mensaje o la intención de alguien), comunicar_preparar (preparar una conversación difícil), desbloquear (una tarea o planificación que no sabe empezar u organizar), regular_estimulo (sobrecarga sensorial: ruido, luz, gente…), regular_energia (agotamiento, sin energía), regular_cabeza (muchos pensamientos o preocupaciones a la vez), conocerme (su ciclo menstrual, síntomas o patrones). Escribe una frase corta, en segunda persona, que explique por qué esa. Si es desbloquear, pon en «tarea» la tarea en pocas palabras.\nDevuelve solo JSON: {"destino":"...","frase":"...","tarea":"","riesgo":false}`;
+  const b=$('#h-go');m.textContent='Pensando…';b.disabled=true;
+  ask(prompt).then(r=>{
+    m.textContent='';if(r.riesgo)showSafe(out);
+    const d=DEST_H[r.destino];
+    if(!d){m.textContent='Elige por dónde quieres empezar:';hOptions(out);return}
+    const c=el('article','res');c.append(el('h4','',d[0]+(r.destino.startsWith('regular')?' · '+d[1]:'')),el('p','txt',r.frase||d[1]));
+    const a=el('div','acts');a.append(btn('Ir a '+d[0],'pri',()=>d[2](r,t)));c.append(a);out.append(c);
+  }).catch(e=>{setErr(m,e);m.append(' Mientras, elige por dónde empezar:');hOptions(out)}).finally(()=>{b.disabled=false});
+};
+
+/* dictado */
+let dict=null,target=null,live=false;
+const micUI=()=>$$('.mic').forEach(b=>{const on=live&&b.dataset.for===target?.id;b.classList.toggle('live',on);b.setAttribute('aria-label',on?'Parar dictado':'Dictar')});
+(window.claude?.use?window.claude.use('dictation'):Promise.resolve(null)).then(d=>{
+  if(!d)return;dict=d;$$('.mic').forEach(b=>b.hidden=false);
+  d.onPartial(({text})=>{if(target)$('#'+target.id+'-p').textContent=text});
+  d.onFinal(({text})=>{if(!target||!text)return;target.value=(target.value.trim()?target.value.trimEnd()+' ':'')+text;target.dispatchEvent(new Event('input',{bubbles:true}));$('#'+target.id+'-p').textContent=''});
+  d.onState(({state})=>{live=state==='listening';if(!live&&target)$('#'+target.id+'-p').textContent='';micUI()});
+}).catch(()=>{});
+$$('.mic').forEach(b=>b.onclick=()=>{
+  if(!dict)return;
+  if(live){dict.stop().catch(()=>{});return}
+  target=document.getElementById(b.dataset.for);
+  dict.start().catch(e=>{if(e?.code==='not_granted'||/not_granted/.test(e?.message||''))$$('.mic').forEach(x=>x.hidden=true)});
+});
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
