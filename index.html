@@ -242,6 +242,7 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
     </div>
 
     <div class="panel" id="p-decir" data-group="msg">
+      <button class="nuevo-top" data-reset="d" hidden>↺ Empezar de nuevo</button>
       <label class="q" for="d-texto">Escríbelo a tu manera <small>Tal cual lo mandarías. Si aún no sabes cómo, escribe lo que quieres decir.</small></label>
       <div class="field">
         <textarea id="d-texto" placeholder="Ej.: El jueves no me puedo quedar más tarde."></textarea>
@@ -262,9 +263,11 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
       <p class="priv">Lo que escribes se envía a Claude para preparar la respuesta. La app no lo guarda.</p>
       <div class="msg" id="d-msg" role="status"></div>
       <div class="out" id="d-out"></div>
+      <button class="btn nuevo-bot" data-reset="d" hidden>Escribir otro mensaje</button>
     </div>
 
     <div class="panel" id="p-entender" data-group="msg">
+      <button class="nuevo-top" data-reset="e" hidden>↺ Empezar de nuevo</button>
       <label class="q" for="e-texto">Pega el mensaje que has recibido</label>
       <div class="field">
         <textarea id="e-texto" placeholder="Ej.: «Vale, como quieras.»"></textarea>
@@ -279,6 +282,7 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
       <p class="priv">Son posibles lecturas, no certezas. Si sigues con dudas, preguntar directamente también está bien.</p>
       <div class="msg" id="e-msg" role="status"></div>
       <div class="out" id="e-out"></div>
+      <button class="btn nuevo-bot" data-reset="e" hidden>Entender otro mensaje</button>
     </div>
 
     <div class="panel" id="p-guiones" data-group="msg">
@@ -534,6 +538,7 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
 .st-h{display:grid;grid-template-columns:9.5em 1fr 2em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
 .st-hb{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.st-hb i{display:block;height:100%;background:var(--coral)}
 .st-h b{text-align:end}
+.nuevo-top{display:block;margin:0 0 6px auto;background:none;border:0;color:light-dark(#a24f12,#f6a664);font-weight:700;min-height:44px}.nuevo-top[hidden],.nuevo-bot[hidden]{display:none}.nuevo-bot{width:100%;margin-top:14px}
 .st-e{display:grid;grid-template-columns:2.6em 1fr;gap:2px 8px;margin:8px 0;font-size:14px}.st-e small{grid-column:2;color:var(--mut);font-size:12px}
 </style>
 <section class="view" id="v-perfil">
@@ -1620,6 +1625,20 @@ apoyoCheck();
 /* «Otra cosa…» en ¿Qué te preocupa? */
 const preocTxt=()=>{const v=vals('dp').filter(x=>x!=='Otra cosa…');const o=$('#d-otra').value.trim();if(vals('dp').includes('Otra cosa…')&&o)v.push(o);return v.join(', ')};
 $$('#d-preoc input').forEach(i=>i.addEventListener('change',()=>{const on=vals('dp').includes('Otra cosa…');$('#d-otra').hidden=!on;if(on)$('#d-otra').focus()}));
+
+/* Empezar de nuevo en Decir y Entender */
+(()=>{
+  const F={d:{txt:['#d-texto','#d-otra'],chips:['dd','dc','dp'],out:'#d-out',msg:'#d-msg'},e:{txt:['#e-texto','#e-ctx'],chips:['ed'],out:'#e-out',msg:'#e-msg'}};
+  const hay=k=>{const f=F[k];return f.txt.some(s=>$(s)&&$(s).value.trim())||f.chips.some(n=>vals(n).length)||$(f.out).children.length>0};
+  const upd=k=>{const h=hay(k);$$(`.nuevo-top[data-reset="${k}"]`).forEach(b=>b.hidden=!h);$$(`.nuevo-bot[data-reset="${k}"]`).forEach(b=>b.hidden=!$(F[k].out).children.length)};
+  const reset=k=>{const f=F[k];f.txt.forEach(s=>{const e=$(s);if(e)e.value=''});f.chips.forEach(n=>$$(`input[name="${n}"]`).forEach(i=>i.checked=false));
+    if(k==='d')$('#d-otra').hidden=true;$(f.out).replaceChildren();const m=$(f.msg);if(m)m.textContent='';$$('#p-'+(k==='d'?'decir':'entender')+' .partial').forEach(p=>p.textContent='');
+    upd(k);scrollTo(0,0);setTimeout(()=>$(f.txt[0]).focus(),60)};
+  $$('[data-reset]').forEach(b=>b.onclick=()=>reset(b.dataset.reset));
+  Object.keys(F).forEach(k=>{const f=F[k];f.txt.forEach(s=>$(s)&&$(s).addEventListener('input',()=>upd(k)));
+    $$('#p-'+(k==='d'?'decir':'entender')+' .chips').forEach(c=>c.addEventListener('change',()=>upd(k)));
+    new MutationObserver(()=>upd(k)).observe($(f.out),{childList:true})});
+})();
 
 /* dictado */
 let dict=null,target=null,live=false;
