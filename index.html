@@ -502,6 +502,28 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
     <div id="rg-safe"></div>
   </div>
 </section>
+<section class="view" id="v-estadisticas">
+  <div class="bar"><div class="wrap"><h2>Estadísticas</h2><p>Panel privado de la creadora.</p></div></div>
+  <div class="wrap">
+    <div class="row" style="margin:18px 0 6px"><a class="btn" href="#perfil">← Perfil</a><button class="btn" id="st-ref">Actualizar</button></div>
+    <div id="st-body"></div>
+  </div>
+</section>
+<style>
+#perf-stats{display:block;text-decoration:none;color:inherit;border-color:var(--coral)}#perf-stats[hidden]{display:none}
+#v-estadisticas a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+.st-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.kp{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center}
+.kp b{display:block;font-family:Archivo,Inter,sans-serif;font-size:24px}.kp span{font-size:12px;color:var(--mut)}
+.st-bars{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:8px}
+.st-c{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:0}
+.st-c i{display:block;border-radius:2px 2px 0 0}.st-c i.a{background:var(--coral)}.st-c i.b{background:light-dark(#a24f12,#f6a664)}
+.st-ax{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}.sw.a{background:var(--coral)}.sw.b{background:light-dark(#a24f12,#f6a664)}
+.st-h{display:grid;grid-template-columns:9.5em 1fr 2em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.st-hb{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.st-hb i{display:block;height:100%;background:var(--coral)}
+.st-h b{text-align:end}
+</style>
 <section class="view" id="v-perfil">
   <div class="bar"><div class="wrap"><h2>Perfil</h2><p>Tu cuenta, tus datos y ayuda.</p></div></div>
   <div class="wrap">
@@ -519,6 +541,7 @@ Con una cuenta gratuita tienes 20 ayudas de IA al día, tus datos se guardan pro
 .eva-d p{margin:0 0 10px;font-size:15px}
 .eva a.btn{display:inline-flex;align-items:center;text-decoration:none;color:#2a1a12;margin-top:6px}
 </style>
+    <a class="res" id="perf-stats" href="#estadisticas" hidden><h4>Panel de creadora</h4><p class="txt">Estadísticas de uso. Solo lo ves tú.</p></a>
     <section class="eva" id="apoya" aria-labelledby="apoya-t">
       <div class="eva-h"><span class="eva-av" aria-hidden="true">E</span><div><h3 id="apoya-t">Hola, soy Eva</h3><p class="eva-s">Creadora de Atípica</p></div></div>
       <p class="eva-q">«A los 40 descubrí que no estaba rota: simplemente era neurodivergente.»</p>
@@ -683,6 +706,7 @@ window.atipicaImport=async list=>{
 };
 window.atipicaSalirInvitada=async()=>{try{await sb.auth.signOut()}catch{}try{Object.keys(localStorage).filter(k=>k.startsWith('atipica.')).forEach(k=>localStorage.removeItem(k))}catch{}location.reload()};
 window.atipicaUso=async()=>{await session;const hoy=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});const {data,error}=await sb.from('uso_ia').select('usos').eq('dia',hoy).maybeSingle();if(error)throw error;return data?data.usos:0};
+window.atipicaStats=async()=>{await session;if(INV)return null;const {data,error}=await sb.rpc('estadisticas_creadora');if(error)return null;return data||null};
 window.claude={use:n=>n==='dictation'?Promise.resolve(dictation()):(INV&&(n==='db'||n==='user'))?Promise.resolve(null):n==='db'?session.then(()=>({collection})):n==='user'?session.then(u=>({id:async()=>u.id})):n==='sample'?session.then(()=>sample):Promise.resolve(null)};
 }
 </script>
@@ -710,7 +734,7 @@ chips('#d-dest','dd',DEST,'radio');chips('#d-canal','dc',CANAL,'radio');chips('#
 $('#g-list').innerHTML=GUIONES.map((g,i)=>`<button data-g="${i}"><b>${g[0]}</b><span>${g[1]}</span></button>`).join('');
 
 /* navegación */
-const VIEWS=['hoy','mensajes','tareas','regular','ciclo','perfil'];
+const VIEWS=['hoy','mensajes','tareas','regular','ciclo','perfil','estadisticas'];
 let sub='decir';
 function setTab(g,t){$$(`.seg[data-group="${g}"] button`).forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$$(`.panel[data-group="${g}"]`).forEach(p=>p.classList.toggle('on',p.id==='p-'+t))}
 function setSub(s){sub=s;setTab('msg',s)}
@@ -1515,6 +1539,44 @@ $('#h-go').onclick=()=>{
     if(v==='auto')delete r.dataset.theme;else r.dataset.theme=v;
     try{v==='auto'?localStorage.removeItem('atipica.tema'):localStorage.setItem('atipica.tema',v)}catch{}
   });
+})();
+
+/* Panel privado de la creadora: solo aparece si Supabase confirma que eres creadora */
+(()=>{
+  let ST=null;
+  const kpi=(n,l)=>{const d=el('div','kp');d.append(el('b','',String(n)),el('span','',l));return d};
+  const days=(arr,keyFn,n)=>{const m=new Map(arr.map(x=>[x.d,x]));const out=[];const d=new Date();d.setDate(d.getDate()-(n-1));for(let i=0;i<n;i++){const k=ymd(d);out.push([k,keyFn(m.get(k))]);d.setDate(d.getDate()+1)}return out};
+  function bars(title,rows,opts={}){
+    const w=el('article','res st-ch');w.append(el('h4','',title));
+    const mx=Math.max(1,...rows.map(r=>(r[1]||0)+(r[2]||0)));
+    const g=el('div','st-bars');g.setAttribute('role','img');
+    g.setAttribute('aria-label',title+': '+rows.filter(r=>(r[1]||0)+(r[2]||0)>0).map(r=>`${fmtD(r[0])} ${(r[1]||0)+(r[2]||0)}`).join(', ')||title+': sin datos');
+    rows.forEach(r=>{const c=el('div','st-c');c.title=`${fmtD(r[0])}: ${(r[1]||0)+(r[2]||0)}`;
+      const a=el('i','a');a.style.height=((r[1]||0)/mx*100)+'%';c.append(a);
+      if(opts.stack){const b=el('i','b');b.style.height=((r[2]||0)/mx*100)+'%';c.append(b)}
+      g.append(c)});
+    const ax=el('div','st-ax');ax.append(el('span','',fmtD(rows[0][0])),el('span','',fmtD(rows[rows.length-1][0])));
+    w.append(g,ax);
+    if(opts.legend){const lg=el('p','meta');lg.innerHTML='<span class="sw a"></span>Cuentas <span class="sw b"></span>Invitadas';w.append(lg)}
+    return w;
+  }
+  function render(){
+    const box=$('#st-body');box.replaceChildren();
+    if(!ST){box.append(el('p','empty','Este panel solo está disponible para la creadora de Atípica.'));return}
+    const k=el('div','st-k');k.append(kpi(ST.cuentas,'cuentas'),kpi(ST.activas7,'activas · 7 días'),kpi(ST.nuevas7,'nuevas · 7 días'),kpi(ST.ia_hoy,'ayudas IA hoy'),kpi(ST.ia7,'ayudas IA · 7 días'),kpi(ST.invitadas,'sesiones invitada'));box.append(k);
+    box.append(bars('Cuentas nuevas · últimos 30 días',days(ST.nuevas_dia||[],x=>x?x.n:0,30)));
+    box.append(bars('Ayudas de IA · últimos 30 días',days(ST.ia_dia||[],x=>x?x.c:0,30).map((r,i)=>[r[0],r[1],((ST.ia_dia||[]).find(x=>x.d===r[0])||{}).i||0]),{stack:true,legend:true}));
+    const sem=(ST.activas_semana||[]).map(x=>[x.d,x.n]);if(sem.length)box.append(bars('Personas activas por semana',sem));
+    const H={tareas:'Organizarme',ciclo:'Conocerme (ciclo)',eventos:'Actividad diaria',guia:'Mi guía sensorial'};
+    const he=Object.entries(ST.herramientas||{}).sort((a,b)=>b[1]-a[1]);
+    if(he.length){const w=el('article','res');w.append(el('h4','','Qué usan las cuentas'));const mx=Math.max(...he.map(x=>x[1]));
+      he.forEach(([l,n])=>{const r=el('div','st-h');const b=el('div','st-hb'),i=el('i');i.style.width=(n/mx*100)+'%';b.append(i);r.append(el('span','',H[l]||l),b,el('b','',String(n)));w.append(r)});box.append(w)}
+    box.append(el('p','meta','Solo números agregados: el panel no muestra emails, textos ni datos de salud de nadie. «Activas» = han guardado algo en esos días.'));
+  }
+  async function load(){if(!window.atipicaStats)return;try{ST=await window.atipicaStats()}catch{ST=null}$('#perf-stats').hidden=!ST;if(location.hash==='#estadisticas')render()}
+  $('#st-ref').onclick=async()=>{$('#st-ref').disabled=true;await load();render();$('#st-ref').disabled=false};
+  addEventListener('hashchange',()=>{if(location.hash==='#estadisticas')render()});
+  if(!window.ATIPICA_INVITADA)load();
 })();
 
 /* dictado */
