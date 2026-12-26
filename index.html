@@ -130,6 +130,11 @@ button{cursor:pointer}
 .rg-l h4{margin:14px 0 6px}
 .rg-l ul{margin:0;padding-inline-start:20px}.rg-l li{margin:4px 0}
 </style>
+<style>
+.apf{display:flex;align-items:center;gap:12px;margin:22px 0 8px;padding:12px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);color:inherit;text-decoration:none;min-height:56px}
+.apf-i{font-size:20px}.apf-t{flex:1;display:flex;flex-direction:column;font-size:15px}.apf-t span{font-size:13px;color:var(--mut)}.apf-c{font-size:22px;color:var(--mut)}
+.apn{border-color:var(--coral);margin-top:18px}.apn[hidden]{display:none}
+</style>
 <main>
 <section class="view" id="v-hoy">
 <style>
@@ -155,6 +160,11 @@ button{cursor:pointer}
 </div></div>
   <div class="wrap norm">
     <div class="res" id="hoy-imp" style="margin-top:18px"><h4>Tus tareas de invitada</h4><p class="txt imp-t"></p><div class="acts"><button class="btn pri imp-si">Pasarlas a mi cuenta</button><button class="btn ghost" id="imp-no">Ahora no</button></div><div class="msg imp-m" role="status"></div></div>
+    <article class="res apn" id="apoyo-aviso" hidden>
+      <h4>Llevas un tiempo usando Atípica</h4>
+      <p class="txt">Si te está ayudando y puedes, me ayudarías mucho a mantenerla. Solo te lo diré esta vez. 🧡</p>
+      <div class="acts"><button class="btn pri" id="apn-si">Apoyar Atípica</button><button class="btn" id="apn-no">Ahora no</button></div>
+    </article>
     <div class="tools">
       <button class="tool t-com" data-go="mensajes"><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></i><b>Expresarme</b><span>Entender y escribir mensajes.</span></button>
       <button class="tool t-des" data-go="tareas"><i><svg viewBox="0 0 24 24"><path d="M3.5 5.5l1.5 1.5l2.5 -2.5M3.5 11.5l1.5 1.5l2.5 -2.5M3.5 17.5l1.5 1.5l2.5 -2.5M11 6h9M11 12h9M11 18h9"/></svg></i><b>Organizarme</b><span>Empezar y organizar tareas.</span></button>
@@ -175,7 +185,7 @@ button{cursor:pointer}
     <p class="meta" id="hoy-ia" style="margin:0 0 12px"></p>
     <div id="hoy-ciclo"></div>
     <div id="hoy-tasks"></div>
-    <p class="small"><a href="#perfil" id="hoy-apoya" style="color:inherit">¿Te ayuda Atípica? Ayúdame a mantenerla</a></p>
+    <a href="#perfil" id="hoy-apoya" class="apf"><span class="apf-i" aria-hidden="true">🧡</span><span class="apf-t"><b>¿Te ayuda Atípica?</b><span>Ayúdame a mantenerla</span></span><span class="apf-c" aria-hidden="true">›</span></a>
   </div>
 </section>
 
@@ -653,7 +663,7 @@ document.getElementById('lform').addEventListener('submit',async e=>{
 });
 document.getElementById('acc-out').addEventListener('click',async()=>{
   try{await sb.auth.signOut()}catch{}
-  try{Object.keys(localStorage).filter(k=>k.startsWith('atipica.')&&!k.startsWith('atipica.invitada.')&&k!=='atipica.tema').forEach(k=>localStorage.removeItem(k))}catch{}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('atipica.')&&!k.startsWith('atipica.invitada.')&&!k.startsWith('atipica.apoyo.')&&k!=='atipica.tema').forEach(k=>localStorage.removeItem(k))}catch{}
   location.reload();
 });
 const listOf=p=>{const m=String(p).match(/^data\/users\/[^/]+(?:\/lists\/(\w+))?$/);return m?(m[1]||'tareas'):null};
@@ -755,7 +765,7 @@ const val=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'';
 const vals=n=>$$(`input[name="${n}"]:checked`).map(x=>x.value);
 function setErr(box,e,extra){if(!box)return;box.textContent=errText(e)+(extra||'');if(e?.code==='limite_diario'){box.append(' Si Atípica te ayuda, ');const a=document.createElement('a');a.href='https://buymeacoffee.com/atipicaapp?l=es';a.target='_blank';a.rel='noopener';a.textContent='puedes ayudarme a mantenerla aquí';a.style.color='inherit';box.append(a,'.')}if(['limite_invitada','limite_conexion','invitadas_completo'].includes(e?.code)){box.append(' ');const a=document.createElement('a');a.href='#';a.textContent='Crear cuenta gratuita';a.style.color='inherit';a.onclick=ev=>{ev.preventDefault();window.atipicaCuenta&&window.atipicaCuenta()};box.append(a)}}
 function errText(e){const c=e?.code;if(c==='limite_invitada')return 'Has usado tus 5 ayudas de hoy como invitada. Puedes volver mañana o crear una cuenta gratuita, que tiene 20 al día.';if(c==='limite_conexion')return 'Hoy ya se han usado todas las ayudas para invitadas desde esta conexión. Si compartes wifi con otras personas, puede pasar. Puedes volver mañana o crear una cuenta gratuita, que no tiene este límite.';if(c==='invitadas_completo')return 'Hoy ya se han agotado las ayudas disponibles para invitadas. Puedes volver mañana o crear una cuenta gratuita.';if(c==='limite_diario')return 'Has usado tus 20 ayudas de hoy. Mañana vuelves a tener. Todo lo demás sigue funcionando.';if(c==='sin_saldo'||c==='sin_configurar')return 'La ayuda con IA está en pausa un tiempo. El resto de la app funciona igual.';if(c==='sin_sesion')return 'Tu sesión ha caducado. Recarga la página y vuelve a entrar.';if(c==='unavailable')return 'La ayuda con IA no está disponible ahora mismo. Prueba en un rato.';if(c==='ocupado'||c==='rate_limited')return 'La IA está muy ocupada ahora mismo. Prueba de nuevo en un momento.';return 'No ha salido bien. Vuelve a intentarlo.'}
-async function ask(prompt,calidad){const s=await sp;if(!s)throw{code:'unavailable'};const r=await s.json(prompt,{modelTier:'default',calidad});refreshUso();return r}
+async function ask(prompt,calidad){const s=await sp;if(!s)throw{code:'unavailable'};const r=await s.json(prompt,{modelTier:'default',calidad});refreshUso();try{localStorage.setItem('atipica.apoyo.n',String((+localStorage.getItem('atipica.apoyo.n')||0)+1))}catch{}apoyoCheck();return r}
 const BASE='Eres la ayudante de comunicación de «Atípica», una app para mujeres adultas neurodivergentes (TDAH, autismo y otras). Hablas con calidez y respeto, en castellano de España. Su forma de comunicarse no es un error que corregir: la ayudas a que su mensaje llegue como ella quiere. Estilo: castellano de España natural, como escribe una persona real; nada de fórmulas de manual («Espero que estés bien», «Quería comentarte»); sin emojis si ella no los usa. Si no indica a quién va o por dónde, dedúcelo del texto (por ejemplo, si habla de su trabajo, va a su jefa o jefe). Reglas que se cumplen siempre en cualquier texto que propongas: 1) corrige todas las faltas de ortografía, erratas, acentos y puntuación (por ejemplo, «voi» → «voy», «fato» → «falto», «esta» → «está»); 2) adapta las palabras al registro de quien lo recibe: con alguien del trabajo (jefa, jefe, compañeras, clientes), del colegio o con quien no tiene confianza, cambia las expresiones coloquiales por otras neutras («está mala» → «está enferma» o «no se encuentra bien», «ando liadísima» → «tengo mucho trabajo», «currar» → «trabajar»); con amigas, pareja o familia, mantén su forma coloquial.';
 
 function copyBtn(text){const b=el('button','copy','Copiar');b.onclick=()=>{navigator.clipboard.writeText(text).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1800)}).catch(()=>{const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Texto seleccionado'})};return b}
@@ -1578,6 +1588,18 @@ $('#h-go').onclick=()=>{
   addEventListener('hashchange',()=>{if(location.hash==='#estadisticas')render()});
   if(!window.ATIPICA_INVITADA)load();
 })();
+
+/* Aviso de apoyo: una sola vez, tras 14 días de uso o 10 ayudas de IA */
+function apoyoCheck(){try{
+  const L=localStorage;if(L.getItem('atipica.apoyo.visto'))return;
+  let d=L.getItem('atipica.apoyo.desde');if(!d){d=today();L.setItem('atipica.apoyo.desde',d)}
+  const n=+L.getItem('atipica.apoyo.n')||0;
+  if(dd(d,today())>=14||n>=10)$('#apoyo-aviso').hidden=false;
+}catch{}}
+const apoyoVisto=()=>{try{localStorage.setItem('atipica.apoyo.visto','1')}catch{}$('#apoyo-aviso').hidden=true};
+$('#apn-no').onclick=apoyoVisto;
+$('#apn-si').onclick=()=>{apoyoVisto();go('perfil');setTimeout(()=>{const a=document.getElementById('apoya');if(a)a.scrollIntoView({block:'start'})},60)};
+apoyoCheck();
 
 /* dictado */
 let dict=null,target=null,live=false;
