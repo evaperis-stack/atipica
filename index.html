@@ -534,6 +534,7 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
 .st-h{display:grid;grid-template-columns:9.5em 1fr 2em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
 .st-hb{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.st-hb i{display:block;height:100%;background:var(--coral)}
 .st-h b{text-align:end}
+.st-e{display:grid;grid-template-columns:2.6em 1fr;gap:2px 8px;margin:8px 0;font-size:14px}.st-e small{grid-column:2;color:var(--mut);font-size:12px}
 </style>
 <section class="view" id="v-perfil">
   <div class="bar"><div class="wrap"><h2>Perfil</h2><p>Tu cuenta, tus datos y ayuda.</p></div></div>
@@ -672,8 +673,8 @@ function collection(path){
   const lista=listOf(path);
   return{
     doc:id=>({
-      set:async data=>{const {error}=await sb.from('items').upsert({user_id:uid,lista,id,data,updated_at:new Date().toISOString()});if(error)throw error},
-      delete:async()=>{const {error}=await sb.from('items').delete().eq('lista',lista).eq('id',id);if(error)throw error}
+      set:async data=>{const {error}=await sb.from('items').upsert({user_id:uid,lista,id,data,updated_at:new Date().toISOString()});if(error){window.atipicaError('guardar',(error.code||'')+' '+lista);throw error}},
+      delete:async()=>{const {error}=await sb.from('items').delete().eq('lista',lista).eq('id',id);if(error){window.atipicaError('guardar','borrar '+(error.code||'')+' '+lista);throw error}}
     }),
     onSnapshot(cb,err){
       let t=null;
@@ -685,8 +686,14 @@ function collection(path){
     }
   };
 }
+const APP_V='2026-12-26';let errN=0;const errSeen=new Set();
+window.atipicaError=(origen,tipo)=>{try{const t=String(tipo||'desconocido').slice(0,120);const k=origen+'|'+t;if(errSeen.has(k)||errN>=10)return;errSeen.add(k);errN++;
+  session.then(s=>{if(!s)return;try{sb.rpc('registrar_error',{p_origen:origen,p_tipo:t,p_herramienta:(location.hash.slice(1)||'hoy').slice(0,30),p_version:APP_V}).then(()=>{},()=>{})}catch{}},()=>{})}catch{}};
+addEventListener('error',e=>{window.atipicaError('app',(e.message||'error')+(e.lineno?' · línea '+e.lineno:''))});
+addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&typeof r==='object'&&'code' in r)return;window.atipicaError('app','promesa: '+String(r&&r.message||r||'').slice(0,100))});
+window.atipicaErrores=async()=>{await session;if(INV)return null;const {data,error}=await sb.rpc('errores_creadora');return error?null:(data||null)};
 const sample={json:async(prompt,opts)=>{
-  const {data,error}=await sb.functions.invoke('smooth-responder',{body:{prompt:typeof prompt==='string'?prompt:JSON.stringify(prompt),calidad:opts&&opts.calidad}});
+  const {data,error}=await sb.functions.invoke('smooth-responder',{body:{prompt:typeof prompt==='string'?prompt:JSON.stringify(prompt),calidad:opts&&opts.calidad,herramienta:(location.hash.slice(1)||'hoy').slice(0,30)}});
   if(error){let code='error';try{const b=await error.context.json();code=b.code||code}catch{}throw{code}}
   if(!data||data.value==null)throw{code:'error'};
   return data.value;
@@ -764,7 +771,7 @@ $('#hoy-apoya').onclick=e=>{e.preventDefault();go('perfil');setTimeout(()=>{cons
 const sp=window.claude?.use?window.claude.use('sample'):Promise.resolve(null);
 const val=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'';
 const vals=n=>$$(`input[name="${n}"]:checked`).map(x=>x.value);
-function setErr(box,e,extra){if(!box)return;box.textContent=errText(e)+(extra||'');if(e?.code==='limite_diario'){box.append(' Si Atípica te ayuda, ');const a=document.createElement('a');a.href='https://buymeacoffee.com/atipicaapp?l=es';a.target='_blank';a.rel='noopener';a.textContent='puedes ayudarme a mantenerla aquí';a.style.color='inherit';box.append(a,'.')}if(['limite_invitada','limite_conexion','invitadas_completo'].includes(e?.code)){box.append(' ');const a=document.createElement('a');a.href='#';a.textContent='Crear cuenta gratuita';a.style.color='inherit';a.onclick=ev=>{ev.preventDefault();window.atipicaCuenta&&window.atipicaCuenta()};box.append(a)}}
+function setErr(box,e,extra){if(!box)return;{const c=e?.code||'';if(!/^(limite_|invitadas_completo|sin_sesion|formato|error_ia|ocupado|sin_saldo|sin_configurar|vacio|demasiado_largo)/.test(c))window.atipicaError&&window.atipicaError('ia','app: '+(c||(e&&e.message)||'desconocido'));}box.textContent=errText(e)+(extra||'');if(e?.code==='limite_diario'){box.append(' Si Atípica te ayuda, ');const a=document.createElement('a');a.href='https://buymeacoffee.com/atipicaapp?l=es';a.target='_blank';a.rel='noopener';a.textContent='puedes ayudarme a mantenerla aquí';a.style.color='inherit';box.append(a,'.')}if(['limite_invitada','limite_conexion','invitadas_completo'].includes(e?.code)){box.append(' ');const a=document.createElement('a');a.href='#';a.textContent='Crear cuenta gratuita';a.style.color='inherit';a.onclick=ev=>{ev.preventDefault();window.atipicaCuenta&&window.atipicaCuenta()};box.append(a)}}
 function errText(e){const c=e?.code;if(c==='formato')return 'La respuesta de la IA ha salido rara esta vez. Vuelve a pulsar el botón: normalmente a la segunda sale bien.';if(c==='error_ia'||c==='ocupado')return 'La IA está saturada en este momento. Prueba otra vez en un minuto.';if(c==='demasiado_largo')return 'El texto es demasiado largo. Prueba a acortarlo un poco.';if(c==='limite_invitada')return 'Has usado tus 5 ayudas de hoy como invitada. Puedes volver mañana o crear una cuenta gratuita, que tiene 20 al día.';if(c==='limite_conexion')return 'Hoy ya se han usado todas las ayudas para invitadas desde esta conexión. Si compartes wifi con otras personas, puede pasar. Puedes volver mañana o crear una cuenta gratuita, que no tiene este límite.';if(c==='invitadas_completo')return 'Hoy ya se han agotado las ayudas disponibles para invitadas. Puedes volver mañana o crear una cuenta gratuita.';if(c==='limite_diario')return 'Has usado tus 20 ayudas de hoy. Mañana vuelves a tener. Todo lo demás sigue funcionando.';if(c==='sin_saldo'||c==='sin_configurar')return 'La ayuda con IA está en pausa un tiempo. El resto de la app funciona igual.';if(c==='sin_sesion')return 'Tu sesión ha caducado. Recarga la página y vuelve a entrar.';if(c==='unavailable')return 'La ayuda con IA no está disponible ahora mismo. Prueba en un rato.';if(c==='ocupado'||c==='rate_limited')return 'La IA está muy ocupada ahora mismo. Prueba de nuevo en un momento.';return 'No ha salido bien. Vuelve a intentarlo.'}
 async function ask(prompt,calidad){const s=await sp;if(!s)throw{code:'unavailable'};const r=await s.json(prompt,{modelTier:'default',calidad});refreshUso();try{localStorage.setItem('atipica.apoyo.n',String((+localStorage.getItem('atipica.apoyo.n')||0)+1))}catch{}apoyoCheck();return r}
 const BASE='Eres la ayudante de comunicación de «Atípica», una app para mujeres adultas neurodivergentes (TDAH, autismo y otras). Hablas con calidez y respeto, en castellano de España. Su forma de comunicarse no es un error que corregir: la ayudas a que su mensaje llegue como ella quiere. Estilo: castellano de España natural, como escribe una persona real; nada de fórmulas de manual («Espero que estés bien», «Quería comentarte»); sin emojis si ella no los usa. Si no indica a quién va o por dónde, dedúcelo del texto (por ejemplo, si habla de su trabajo, va a su jefa o jefe). Reglas que se cumplen siempre en cualquier texto que propongas: 1) corrige todas las faltas de ortografía, erratas, acentos y puntuación (por ejemplo, «voi» → «voy», «fato» → «falto», «esta» → «está»); 2) adapta las palabras al registro de quien lo recibe: con alguien del trabajo (jefa, jefe, compañeras, clientes), del colegio o con quien no tiene confianza, cambia las expresiones coloquiales por otras neutras («está mala» → «está enferma» o «no se encuentra bien», «ando liadísima» → «tengo mucho trabajo», «currar» → «trabajar»); con amigas, pareja o familia, mantén su forma coloquial.';
@@ -1400,7 +1407,8 @@ function showSafe(box){
   d.append(p1,p2);b.prepend(d);
 }
 const REG='Eres la ayudante de «Atípica», una app para mujeres adultas neurodivergentes (autismo, TDAH y otras). Ahora está en un momento de sobrecarga, sin energía o con la cabeza llena. Responde en castellano de España, con frases cortas, concretas y respetuosas. Nada de frases motivacionales, «respira hondo», «piensa en positivo», «sé amable contigo misma» ni consejos genéricos: solo acciones prácticas que se puedan hacer ya, adaptadas a la neurodivergencia (necesidades sensoriales, poca energía para decidir, dificultad para empezar). No hagas diagnósticos ni interpretes su estado emocional. Campo «riesgo»: pon true SOLO si el texto expresa de forma explícita ideas de quitarse la vida, de hacerse daño o un peligro físico inmediato. Estar agotada, saturada, llorar, tener una crisis sensorial, decir «no puedo más» o «estoy fatal» NO es riesgo: en esos casos, false.';
-const listCard=(title,items)=>{const d=el('article','res rg-l');d.append(el('h4','',title));const u=el('ul');(items||[]).forEach(x=>u.append(el('li','',x)));d.append(u);return d};
+const arr=x=>Array.isArray(x)?x.filter(v=>v!=null&&v!=='').map(v=>typeof v==='string'?v:(v.texto||v.text||JSON.stringify(v))):(x?[String(x)]:[]);
+const listCard=(title,items)=>{const d=el('article','res rg-l');d.append(el('h4','',title));const u=el('ul');arr(items).forEach(x=>u.append(el('li','',x)));d.append(u);return d};
 
 let rgSel='';
 function rgShow(k){
@@ -1463,7 +1471,7 @@ $('#rg-n-go').onclick=()=>{
   run($('#rg-n-go'),m,$('#rg-n-ai'),'',prompt,(r,out)=>{
     if(r.riesgo)showSafe();
     out.append(listCard('Imprescindible hoy',r.imprescindible));
-    const pe=r.puede_esperar||[];
+    const pe=arr(r.puede_esperar);
     if(pe.length){
       const d=listCard('Puede esperar',pe),a=el('div','acts'),bm=el('div','msg');bm.setAttribute('role','status');
       a.append(btn('Guardarlo para otro día','',()=>{pe.forEach(x=>newTask(x));render();bm.textContent=pe.length===1?'Guardado en Organizarme.':`Guardadas ${pe.length} tareas en Organizarme.`;a.remove()}));
@@ -1489,10 +1497,10 @@ $('#rg-c-go').onclick=()=>{
   const prompt=REG+`\n\nSituación: tiene la cabeza llena. Esto es lo que ha soltado, tal cual: «${t}».\nOrdénalo en frases muy cortas: lo urgente (hay que hacerlo pronto), lo que puede esperar y lo que no depende de ella o no se puede hacer nada ahora. Después elige UNA sola cosa en la que centrarse ahora y su primer paso, muy pequeño y concreto.\nDevuelve solo JSON: {"urgente":["..."],"puede_esperar":["..."],"no_depende":["..."],"una_cosa":"...","primer_paso":"...","riesgo":false}`;
   run($('#rg-c-go'),m,$('#rg-c-out'),'',prompt,(r,out)=>{
     if(r.riesgo)showSafe();
-    if(r.una_cosa)oneThing(out,r.una_cosa,r.primer_paso);
-    if(r.urgente?.length)out.append(listCard('Urgente',r.urgente));
-    if(r.puede_esperar?.length)out.append(listCard('Puede esperar',r.puede_esperar));
-    if(r.no_depende?.length)out.append(listCard('No depende de ti ahora',r.no_depende));
+    if(r.una_cosa)oneThing(out,String(r.una_cosa).slice(0,200),r.primer_paso?String(r.primer_paso):'');
+    if(arr(r.urgente).length)out.append(listCard('Urgente',r.urgente));
+    if(arr(r.puede_esperar).length)out.append(listCard('Puede esperar',r.puede_esperar));
+    if(arr(r.no_depende).length)out.append(listCard('No depende de ti ahora',r.no_depende));
   },'normal');
 };
 $('#rg-c-yo').onclick=()=>{
@@ -1512,7 +1520,7 @@ const DEST_H={
   comunicar_decir:['Expresarme','Te ayudo a escribir lo que quieres decir.',()=>{setTab('msg','decir');go('mensajes')}],
   comunicar_entender:['Expresarme','Te ayudo a entender un mensaje que te han mandado.',()=>{setTab('msg','entender');go('mensajes')}],
   comunicar_preparar:['Expresarme','Tienes guiones para preparar conversaciones difíciles.',()=>{setTab('msg','guiones');go('mensajes')}],
-  desbloquear:['Organizarme','Lo anotamos y lo dividimos en pasos pequeños.',(r)=>{setTab('tar','capturar');go('tareas');if(r?.tarea){const f=$('#t-new');f.value=r.tarea.slice(0,200);f.dispatchEvent(new Event('input',{bubbles:true}))}}],
+  desbloquear:['Organizarme','Lo anotamos y lo dividimos en pasos pequeños.',(r)=>{setTab('tar','capturar');go('tareas');if(r?.tarea){const f=$('#t-new');f.value=String(r.tarea).slice(0,200);f.dispatchEvent(new Event('input',{bubbles:true}))}}],
   regular_estimulo:['Regularme','Hay demasiado estímulo.',()=>{go('regular');rgShow('estimulo')}],
   regular_energia:['Regularme','No tengo energía.',()=>{go('regular');rgShow('energia')}],
   regular_cabeza:['Regularme','Tengo la cabeza llena.',(r,txt)=>{go('regular');rgShow('cabeza');const f=$('#rg-c-txt');if(!f.value.trim())f.value=txt}],
@@ -1554,7 +1562,7 @@ $('#h-go').onclick=()=>{
 
 /* Panel privado de la creadora: solo aparece si Supabase confirma que eres creadora */
 (()=>{
-  let ST=null;
+  let ST=null,ER=null;
   const kpi=(n,l)=>{const d=el('div','kp');d.append(el('b','',String(n)),el('span','',l));return d};
   const days=(arr,keyFn,n)=>{const m=new Map(arr.map(x=>[x.d,x]));const out=[];const d=new Date();d.setDate(d.getDate()-(n-1));for(let i=0;i<n;i++){const k=ymd(d);out.push([k,keyFn(m.get(k))]);d.setDate(d.getDate()+1)}return out};
   function bars(title,rows,opts={}){
@@ -1582,9 +1590,16 @@ $('#h-go').onclick=()=>{
     const he=Object.entries(ST.herramientas||{}).sort((a,b)=>b[1]-a[1]);
     if(he.length){const w=el('article','res');w.append(el('h4','','Qué usan las cuentas'));const mx=Math.max(...he.map(x=>x[1]));
       he.forEach(([l,n])=>{const r=el('div','st-h');const b=el('div','st-hb'),i=el('i');i.style.width=(n/mx*100)+'%';b.append(i);r.append(el('span','',H[l]||l),b,el('b','',String(n)));w.append(r)});box.append(w)}
+    {const w=el('article','res');const n=ER?.total7??null;w.append(el('h4','',n==null?'Errores · no disponible':`Errores · últimos 7 días: ${n}`));
+      if(n==null)w.append(el('p','meta','Para verlos, falta ejecutar en Supabase el archivo 05-registro-errores.'));
+      else if(!n)w.append(el('p','txt','Ningún error registrado. 🎉'));
+      else{const O={ia:'IA',app:'App',guardar:'Guardar'},H2={hoy:'Inicio',mensajes:'Expresarme',tareas:'Organizarme',regular:'Regularme',ciclo:'Conocerme',perfil:'Perfil',estadisticas:'Panel'};
+        (ER.grupos||[]).forEach(g=>{const r=el('div','st-e');r.append(el('b','',`${g.n}×`),el('span','',`${O[g.origen]||g.origen} · ${H2[g.herramienta]||g.herramienta||'—'} · ${g.tipo}`),el('small','',`último: ${new Date(g.ultimo).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`));w.append(r)});
+        w.append(el('p','meta','No se guarda ningún texto ni quién era: solo el tipo de error. Si ves muchos del mismo, mándamelo y lo miramos.'))}
+      box.append(w)}
     box.append(el('p','meta','Solo números agregados: el panel no muestra emails, textos ni datos de salud de nadie. «Activas» = han guardado algo en esos días.'));
   }
-  async function load(){if(!window.atipicaStats)return;try{ST=await window.atipicaStats()}catch{ST=null}$('#perf-stats').hidden=!ST;if(location.hash==='#estadisticas')render()}
+  async function load(){if(!window.atipicaStats)return;try{ST=await window.atipicaStats()}catch{ST=null}try{ER=ST&&window.atipicaErrores?await window.atipicaErrores():null}catch{ER=null}$('#perf-stats').hidden=!ST;if(location.hash==='#estadisticas')render()}
   $('#st-ref').onclick=async()=>{$('#st-ref').disabled=true;await load();render();$('#st-ref').disabled=false};
   addEventListener('hashchange',()=>{if(location.hash==='#estadisticas')render()});
   if(!window.ATIPICA_INVITADA)load();
