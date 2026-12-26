@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atípica</title>
 <script>try{window.ATIPICA_INVITADA=localStorage.getItem('atipica.modo')==='invitada'}catch{window.ATIPICA_INVITADA=false}if(window.ATIPICA_INVITADA)document.documentElement.classList.add('inv');try{const t=localStorage.getItem('atipica.tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
 <meta name="theme-color" content="#2a1a12">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon-a.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Atípica">
@@ -156,9 +156,9 @@ button{cursor:pointer}
     <div class="res" id="hoy-imp" style="margin-top:18px"><h4>Tus tareas de invitada</h4><p class="txt imp-t"></p><div class="acts"><button class="btn pri imp-si">Pasarlas a mi cuenta</button><button class="btn ghost" id="imp-no">Ahora no</button></div><div class="msg imp-m" role="status"></div></div>
     <div class="tools">
       <button class="tool t-com" data-go="mensajes"><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></i><b>Expresarme</b><span>Entender y escribir mensajes.</span></button>
-      <button class="tool t-des" data-go="tareas"><i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></i><b>Organizarme</b><span>Empezar y organizar tareas.</span></button>
-      <button class="tool t-reg" data-go="regular"><i><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i><b>Regularme</b><span>Para cuando todo es demasiado.</span></button>
-      <button class="tool t-con" data-go="ciclo"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16"/></svg></i><b>Conocerme</b><span>Tu ciclo y tus patrones.</span></button>
+      <button class="tool t-des" data-go="tareas"><i><svg viewBox="0 0 24 24"><path d="M3.5 5.5l1.5 1.5l2.5 -2.5M3.5 11.5l1.5 1.5l2.5 -2.5M3.5 17.5l1.5 1.5l2.5 -2.5M11 6h9M11 12h9M11 18h9"/></svg></i><b>Organizarme</b><span>Empezar y organizar tareas.</span></button>
+      <button class="tool t-reg" data-go="regular"><i><svg viewBox="0 0 24 24"><path d="M5 21c.5 -4.5 2.5 -8 7 -10"/><path d="M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3"/></svg></i><b>Regularme</b><span>Para cuando todo es demasiado.</span></button>
+      <button class="tool t-con" data-go="ciclo"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" style="fill:currentColor;stroke:none"/></svg></i><b>Conocerme</b><span>Tu ciclo y tus patrones.</span></button>
     </div>
     <div class="start">
       <label class="q" for="h-q">¿No sabes por dónde empezar? <small>Cuéntalo como te salga y te digo qué te puede ayudar.</small></label>
@@ -492,6 +492,28 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
     <div class="res" id="acc-cuenta"><p class="txt">Has entrado como <b id="acc-mail"></b></p><div class="acts"><button class="btn ghost" id="acc-out">Cerrar sesión</button></div></div>
     <div class="res" id="acc-inv"><p class="txt">Estás usando Atípica como invitada. Tus tareas se guardan solo en este dispositivo: pueden perderse si borras los datos del navegador, y no las verás si cambias de dispositivo.
 Con una cuenta gratuita tienes 20 ayudas de IA al día, tus datos se guardan protegidos y puedes registrar tu ciclo en Conocerme.</p><div class="acts"><button class="btn pri" id="inv-crear">Crear cuenta gratuita</button><button class="btn ghost" id="inv-salir">Salir del modo invitada</button></div><div class="confirm" id="inv-conf" hidden>Al salir se borrarán de este dispositivo las tareas que has creado como invitada. ¿Seguro?<div class="acts"><button class="btn pri" id="inv-si">Sí, salir</button><button class="btn" id="inv-no">Cancelar</button></div></div></div>
+<style>
+.eva{background:var(--card);border:1.5px solid var(--coral);border-radius:12px;padding:18px;margin:8px 0 6px}
+.eva-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.eva-av{width:46px;height:46px;flex:none;border-radius:50%;background:var(--coral);color:#2a1a12;display:grid;place-items:center;font-family:Nunito,Archivo,sans-serif;font-weight:800;font-size:22px}
+.eva h3{font-size:18px;margin:0}.eva-s{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.eva-q{font-size:16px;margin:0 0 10px}
+.eva-d summary{cursor:pointer;font-weight:700;color:light-dark(#a24f12,#f6a664);min-height:44px;display:flex;align-items:center}
+.eva-d p{margin:0 0 10px;font-size:15px}
+.eva a.btn{display:inline-flex;align-items:center;text-decoration:none;color:#2a1a12;margin-top:6px}
+</style>
+    <section class="eva" id="apoya" aria-labelledby="apoya-t">
+      <div class="eva-h"><span class="eva-av" aria-hidden="true">E</span><div><h3 id="apoya-t">Hola, soy Eva</h3><p class="eva-s">Creadora de Atípica</p></div></div>
+      <p class="eva-q">«A los 40 descubrí que no estaba rota: simplemente era neurodivergente.»</p>
+      <details class="eva-d"><summary>Leer más</summary>
+        <p>Durante muchos años pensé que había algo en mí que no encajaba, hasta que lo entendí.</p>
+        <p>He creado Atípica para hacer un poco más fáciles esas cosas del día a día que a veces se nos complican: expresarnos, organizarnos, regularnos y conocernos mejor.</p>
+        <p>Ojalá te ayude tanto como me habría ayudado a mí encontrar algo así hace unos años.</p>
+        <p>Atípica es gratis y sin anuncios. Si te resulta útil y puedes, ayúdame a mantenerla y a que llegue a más mujeres neurodivergentes. ❤️</p>
+      </details>
+      <a class="btn pri" href="https://buymeacoffee.com/atipicaapp?l=es" target="_blank" rel="noopener">Apoya Atípica</a>
+      <p class="meta" style="margin:8px 0 0">Se abre Buy Me a Coffee, en español y en euros.</p>
+    </section>
     <h3 class="sec">Aspecto</h3>
     <div class="res"><p class="txt" id="tema-l">Colores de la app</p><div class="chips" id="tema" role="radiogroup" aria-labelledby="tema-l"></div></div>
     <h3 class="sec">Privacidad</h3>
@@ -514,22 +536,8 @@ Los datos de tu ciclo nunca se envían a la IA.</p></div>
       <p class="txt"><b>Android (Chrome):</b> abre la web, pulsa el menú ⋮ y elige «Instalar aplicación».
 <b>iPhone (Safari):</b> abre la web, pulsa Compartir y elige «Añadir a pantalla de inicio».</p>
     </div>
-    <style>
-.apoya{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:18px;margin:26px 0 8px}
-.apoya h3{font-size:20px;margin:0 0 10px}
-.apoya p{margin:0 0 10px;font-size:15px}
-.apoya a.btn{display:inline-flex;align-items:center;text-decoration:none;color:#2a1a12;margin-top:4px}
-</style>
-    <section class="apoya" id="apoya" aria-labelledby="apoya-t">
-      <h3 id="apoya-t">Apoya Atípica</h3>
-      <p>Hola, soy Eva.</p>
-      <p>Durante muchos años pensé que había algo en mí que no encajaba. A los 40 descubrí que no estaba rota: simplemente era neurodivergente.</p>
-      <p>He creado Atípica para hacer un poco más fáciles esas cosas del día a día que a veces se nos complican: expresarnos, organizarnos, regularnos y conocernos mejor.</p>
-      <p>Ojalá te ayude tanto como me habría ayudado a mí encontrar algo así hace unos años.</p>
-      <p>Atípica es gratis y sin anuncios. Si te resulta útil y puedes, ayúdame a mantenerla y a que llegue a más mujeres neurodivergentes. ❤️</p>
-      <a class="btn pri" href="https://buymeacoffee.com/atipicaapp?l=es" target="_blank" rel="noopener">Hacer una aportación</a>
-      <p class="meta" style="margin-top:8px">Se abre Buy Me a Coffee, en español y en euros.</p>
-    </section>
+    
+
   </div>
 </section>
 </main>
@@ -548,16 +556,17 @@ Los datos de tu ciclo nunca se envían a la IA.</p></div>
 <style>
 nav.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.bottom div{display:flex;width:100%;max-width:680px}
-nav.bottom button{flex:1;min-width:0;border:0;background:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;letter-spacing:-.01em;font-weight:700;color:var(--mut)}
-nav.bottom svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.bottom button{flex:1;min-width:0;border:0;background:none;min-height:62px;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+nav.bottom svg{width:28px;height:28px;padding:7px 16px;box-sizing:content-box;border-radius:999px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.bottom button.on{color:light-dark(#a24f12,var(--coral))}
+nav.bottom button.on svg{background:light-dark(#f4d3b2,#3a2516)}
 </style>
 <nav class="bottom" aria-label="Herramientas"><div>
-  <button data-nav="hoy"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>Inicio</button>
-  <button data-nav="mensajes"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Expresarme</button>
-  <button data-nav="tareas"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>Organizarme</button>
-  <button data-nav="regular"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Regularme</button>
-  <button data-nav="ciclo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16"/></svg>Conocerme</button>
+  <button data-nav="hoy" title="Inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span class="vh">Inicio</span></button>
+  <button data-nav="mensajes" title="Expresarme"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="vh">Expresarme</span></button>
+  <button data-nav="tareas" title="Organizarme"><svg viewBox="0 0 24 24"><path d="M3.5 5.5l1.5 1.5l2.5 -2.5M3.5 11.5l1.5 1.5l2.5 -2.5M3.5 17.5l1.5 1.5l2.5 -2.5M11 6h9M11 12h9M11 18h9"/></svg><span class="vh">Organizarme</span></button>
+  <button data-nav="regular" title="Regularme"><svg viewBox="0 0 24 24"><path d="M5 21c.5 -4.5 2.5 -8 7 -10"/><path d="M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3"/></svg><span class="vh">Regularme</span></button>
+  <button data-nav="ciclo" title="Conocerme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" style="fill:currentColor;stroke:none"/></svg><span class="vh">Conocerme</span></button>
 </div></nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
@@ -687,7 +696,7 @@ const VIEWS=['hoy','mensajes','tareas','regular','ciclo','perfil'];
 let sub='decir';
 function setTab(g,t){$$(`.seg[data-group="${g}"] button`).forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$$(`.panel[data-group="${g}"]`).forEach(p=>p.classList.toggle('on',p.id==='p-'+t))}
 function setSub(s){sub=s;setTab('msg',s)}
-function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'hoy';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.bottom button').forEach(b=>b.classList.toggle('on',b.dataset.nav===v));scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'hoy';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.bottom button').forEach(b=>{const on=b.dataset.nav===v;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});scrollTo(0,0)}
 function go(v){if(location.hash.slice(1)===v)route();else location.hash=v}
 addEventListener('hashchange',route);
 $$('nav.bottom button').forEach(b=>b.onclick=()=>go(b.dataset.nav));
@@ -1258,7 +1267,7 @@ function renderHoyCiclo(S,f,op){
   if(op)txt=`Día ${dd(op.start,today())+1} de la regla`;
   else if(f.ph&&!irregular()){const n=dd(today(),addD(S.P[S.P.length-1].start,S.avg));if(n>=0&&n<=3)txt=n===0?'La regla podría venir hoy':`Probablemente te venga en ${n} día${n===1?'':'s'}`}
   if(!txt)return;
-  const b=el('button','go'),i=el('i'),dv=el('div');i.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16"/></svg>';
+  const b=el('button','go'),i=el('i'),dv=el('div');i.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" style="fill:currentColor;stroke:none"/></svg>';
   dv.append(el('b','',txt),el('span','',f.ph?'Fase '+PH[f.ph]:'Ciclo'));b.append(i,dv);b.onclick=()=>{setTab('cic','registro');go('ciclo')};box.append(b);
 }
 
