@@ -1,5 +1,5 @@
 // Atípica: guarda la app para que abra rápido y sin conexión. Nunca guarda datos ni llamadas a la IA.
-const CACHE = 'atipica-v25';
+const CACHE = 'atipica-v27';
 const SHELL = ['/', '/manifest.webmanifest?v=2', '/icon-192-a.png', '/icon-512-a.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
