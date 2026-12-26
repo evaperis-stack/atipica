@@ -119,6 +119,7 @@ button{cursor:pointer}
 .rg-opt i{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:light-dark(#00000010,#ffffff12)}
 .rg-opt i svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rg-opt.o1{background:light-dark(#e9c8bd,#3a1f1b)}.rg-opt.o2{background:light-dark(#e7d6b5,#2e2615)}.rg-opt.o3{background:light-dark(#f4d3b2,#3a2516)}
+.rg-guia{display:flex;flex-direction:column;gap:2px;text-align:start;background:none;border:1.5px dashed var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);min-height:64px}.rg-guia b{font-size:16px}.rg-guia span{font-size:14px;color:var(--mut)}
 .rg-p{display:none;padding-top:18px}.rg-p.on{display:block}
 .rg-back{background:none;border:0;color:var(--mut);font-weight:700;padding:8px 0;min-height:44px}
 .rg-p h3{font-size:24px;margin:4px 0 14px}
@@ -432,6 +433,7 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
       <button class="rg-opt o1" data-rg="estimulo"><i><svg viewBox="0 0 24 24"><path d="M3 12h2l2-6 3 12 3-9 2 5 2-2h4"/></svg></i>Hay demasiado estímulo</button>
       <button class="rg-opt o2" data-rg="energia"><i><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M6 10v4"/></svg></i>No tengo energía</button>
       <button class="rg-opt o3" data-rg="cabeza"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="7"/><path d="M9 10h6M9 13h4"/></svg></i>Tengo la cabeza llena</button>
+      <button class="rg-guia" data-rg="guia"><b>Mi guía sensorial</b><span>Opcional · Lo que te afecta y lo que te ayuda</span></button>
     </div>
 
     <div class="rg-p" id="rg-estimulo">
@@ -482,6 +484,19 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
       <div id="rg-c-out"></div>
     </div>
 
+    <div class="rg-p" id="rg-guia">
+      <button class="rg-back" data-rg="">← Volver</button>
+      <h3>Mi guía sensorial</h3>
+      <p class="small" style="margin-top:0">Opcional. No es un test: marca lo que te pasa a menudo y cámbialo cuando quieras. Regularme lo tendrá en cuenta.</p>
+      <p class="small" id="g-inv" hidden>Como invitada puedes probarla, pero se borra al cerrar la app. Con una cuenta se guarda.</p>
+      <label class="q">Me suele afectar</label><div class="chips" id="g-af"></div>
+      <label class="q">Me suele ayudar</label><div class="chips" id="g-ay"></div>
+      <label class="q" for="g-nota">Notas <small>Solo para ti. No se envían a la IA.</small></label>
+      <div class="field"><textarea id="g-nota" rows="3" maxlength="1000" placeholder="Ej.: mi sudadera gris me calma; los fluorescentes del trabajo me agotan"></textarea></div>
+      <div class="row"><button class="btn pri" id="g-save">Guardar</button><button class="btn" id="g-del" hidden>Borrar mi guía</button></div>
+      <div class="msg" id="g-msg" role="status"></div>
+    </div>
+
     <div id="rg-safe"></div>
   </div>
 </section>
@@ -519,7 +534,8 @@ Con una cuenta gratuita tienes 20 ayudas de IA al día, tus datos se guardan pro
     <h3 class="sec">Privacidad</h3>
     <div class="res"><p class="txt">Tus tareas, tu ciclo y tus síntomas se guardan en tu cuenta, en servidores en Europa, y solo puedes verlos tú.
 Cuando pides ayuda a la IA (en Expresarme, Organizarme, Regularme o «¿No sabes por dónde empezar?»), el texto que escribes se envía a Claude, de Anthropic, para preparar la respuesta. La app no lo guarda. Lo que escribes en «Tengo la cabeza llena» tampoco se guarda: solo lo que tú decidas convertir en tarea.
-Los datos de tu ciclo nunca se envían a la IA.</p></div>
+Los datos de tu ciclo nunca se envían a la IA.
+Tu guía sensorial se guarda en tu cuenta, protegida igual que el ciclo. Cuando pides ayuda en Regularme, a la IA solo se envía la lista de lo que te afecta y te ayuda, nunca tus notas.</p></div>
     <h3 class="sec">Mis datos</h3>
     <div class="res" id="perf-imp" style="margin-bottom:12px"><h4>Tareas de invitada en este dispositivo</h4><p class="txt imp-t"></p><div class="acts"><button class="btn pri imp-si">Pasarlas a mi cuenta</button></div><div class="msg imp-m" role="status"></div></div>
     <div class="res">
@@ -1069,7 +1085,7 @@ setStatus('local');render();
 
 /* listas privadas genéricas (ciclo, eventos) */
 function makeList(sub,lk){
-  const L={items:[],mode:'local',col:null,chain:{},onChange:null},here=new Set(),NOLOCAL=!!window.ATIPICA_INVITADA;
+  const L={items:[],mode:'local',col:null,chain:{},onChange:null},here=new Set(),NOLOCAL=!!window.ATIPICA_INVITADA||!lk;
   if(!NOLOCAL)try{const a=JSON.parse(localStorage.getItem(lk)||'[]');if(Array.isArray(a))L.items=a.filter(x=>x&&typeof x.id==='string')}catch{}
   const saveLocal=()=>{if(NOLOCAL)return;try{localStorage.setItem(lk,JSON.stringify(L.items))}catch{}};
   const ch=()=>{if(L.onChange)L.onChange()};
@@ -1286,6 +1302,34 @@ $('#batt-top').onclick=()=>setCalm(true);$('#calm-off').onclick=()=>setCalm(fals
 document.documentElement.classList.toggle('calm',calmOn());
 renderCalm();renderCiclo();
 
+
+/* Mi guía sensorial: opcional; con cuenta se guarda en la cuenta (sin copia local); como invitada, solo en memoria */
+const GUIA=makeList('guia',null);
+const G_AF=['Ruido','Luz fuerte','Contacto','Ropa y texturas','Olores','Sitios llenos o caóticos','Mucha interacción social'];
+const G_AY=['Silencio','Auriculares','Luz tenue','Estar sola','Moverme','Presión firme','Música conocida','Un objeto o textura que me calma'];
+const guia=()=>GUIA.get('mi-guia')||null;
+const guiaTxt=()=>{const g=guia();if(!g)return'';const a=(g.afecta||[]).filter(x=>G_AF.includes(x)),b=(g.ayuda||[]).filter(x=>G_AY.includes(x));
+  return (a.length?' Según su guía personal, le suele afectar: '+a.join(', ')+'. No propongas nada de ese tipo.':'')+(b.length?' Le suele ayudar: '+b.join(', ')+'. Apóyate en eso si encaja.':'')};
+chips('#g-af','ga',G_AF,'checkbox');chips('#g-ay','gy',G_AY,'checkbox');
+function drawGuia(){
+  const g=guia()||{};
+  $$('#g-af input').forEach(i=>i.checked=(g.afecta||[]).includes(i.value));
+  $$('#g-ay input').forEach(i=>i.checked=(g.ayuda||[]).includes(i.value));
+  $('#g-nota').value=g.nota||'';$('#g-msg').textContent='';
+  $('#g-inv').hidden=!window.ATIPICA_INVITADA;$('#g-del').hidden=!guia();
+}
+$('#g-save').onclick=()=>{
+  const o={id:'mi-guia',afecta:vals('ga'),ayuda:vals('gy'),nota:$('#g-nota').value.trim().slice(0,1000),actualizada:today()};
+  if(!o.afecta.length&&!o.ayuda.length&&!o.nota){$('#g-msg').textContent='Marca algo o escribe una nota. También puedes dejarla vacía y usar Regularme igual.';return}
+  GUIA.put(o);$('#g-del').hidden=false;
+  $('#g-msg').textContent=window.ATIPICA_INVITADA?'Hecho. Como invitada, se borrará al cerrar la app.':'Guardada en tu cuenta. Puedes cambiarla cuando quieras.';
+};
+$('#g-del').onclick=()=>{if(!confirm('¿Borrar tu guía sensorial?'))return;GUIA.del('mi-guia');drawGuia();$('#g-msg').textContent='Guía borrada.'};
+function guiaCard(box){
+  const g=guia();const b=(g?.ayuda||[]);if(!b.length)return;
+  box.prepend(card('Lo que a ti te suele ayudar',b.join(' · ')));
+}
+
 /* Regularme: ayuda inmediata sin IA y, si se pide, ampliación con IA */
 const RIESGO=/suicid|quitarme la vida|quitarse la vida|matarme|no quiero (seguir )?vivir|ganas de morir|quiero morir(me)?|hacerme da[ñn]o|autolesi|cortarme las venas|mejor muerta|desaparecer del mundo/i;
 const SAFE_TXT='Si estás pensando en hacerte daño o en quitarte la vida, no tienes que pasarlo sola.';
@@ -1309,6 +1353,7 @@ function rgShow(k){
   if(k==='estimulo')drawEst();
   if(k==='energia')drawEnergia();
   if(k==='cabeza')setTimeout(()=>$('#rg-c-txt').focus(),60);
+  if(k==='guia')drawGuia();
 }
 $$('[data-rg]').forEach(b=>b.onclick=()=>rgShow(b.dataset.rg));
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='regular'&&rgSel)rgShow('')});
@@ -1327,15 +1372,16 @@ $$('#rg-e-chips input').forEach(i=>i.onchange=drawEst);
 function drawEst(){
   const box=$('#rg-e-out');box.replaceChildren();
   const sel=vals('re');
-  if(!sel.length){box.append(card('Lo primero','Si puedes, vete a un sitio con menos estímulos, aunque sea unos minutos. Toca arriba lo que te satura y te digo qué hacer.'));return}
+  if(!sel.length){guiaCard(box);box.append(card('Lo primero','Si puedes, vete a un sitio con menos estímulos, aunque sea unos minutos. Toca arriba lo que te satura y te digo qué hacer.'));return}
   const seen=new Set();
   sel.forEach(k=>EST[k].forEach(t=>{if(!seen.has(t)){seen.add(t);box.append(card(k,t))}}));
+  guiaCard(box);
 }
 $('#rg-e-mas').onclick=()=>{$('#rg-e-box').hidden=false;$('#rg-e-mas').hidden=true;$('#rg-e-txt').focus()};
 $('#rg-e-go').onclick=()=>{
   const t=$('#rg-e-txt').value.trim(),sel=vals('re');
   if(RIESGO.test(t))showSafe();
-  const prompt=REG+`\n\nSituación: hay demasiado estímulo y está saturada.${sel.length?' Lo que le satura: '+sel.join(', ')+'.':''}${t?' Lo que cuenta: «'+t+'».':''}\nDa 2 o 3 acciones concretas para reducir estímulos ahora mismo en esa situación, y una frase corta que pueda decir a quien esté con ella si necesita irse o parar. Si algo le satura (por ejemplo, el ruido), no propongas nada de ese tipo (por ejemplo, música).\nDevuelve solo JSON: {"acciones":["..."],"frase":"...","riesgo":false}`;
+  const prompt=REG+`\n\nSituación: hay demasiado estímulo y está saturada.${sel.length?' Lo que le satura: '+sel.join(', ')+'.':''}${t?' Lo que cuenta: «'+t+'».':''}${guiaTxt()}\nDa 2 o 3 acciones concretas para reducir estímulos ahora mismo en esa situación, y una frase corta que pueda decir a quien esté con ella si necesita irse o parar. Si algo le satura (por ejemplo, el ruido), no propongas nada de ese tipo (por ejemplo, música).\nDevuelve solo JSON: {"acciones":["..."],"frase":"...","riesgo":false}`;
   run($('#rg-e-go'),$('#rg-e-msg'),$('#rg-e-ai'),'',prompt,(r,out)=>{
     if(r.riesgo)showSafe();
     out.append(listCard('Prueba esto',r.acciones));
@@ -1345,9 +1391,10 @@ $('#rg-e-go').onclick=()=>{
 
 /* No tengo energía */
 function drawEnergia(){
-  const box=$('#rg-n-out');if(box.children.length)return;
+  const box=$('#rg-n-out');box.replaceChildren();
   box.append(card('Hoy, solo lo imprescindible','Comer algo, beber agua y lo que de verdad no puede esperar. El resto puede esperar a mañana.'),
              card('Descansar cuenta','Tumbarte un rato con poca luz y sin pantalla ya es descansar, aunque no duermas.'));
+  guiaCard(box);
 }
 $('#rg-n-batt').onclick=()=>setCalm(true);
 $('#rg-n-mas').onclick=()=>{$('#rg-n-box').hidden=false;$('#rg-n-mas').hidden=true;$('#rg-n-txt').focus()};
@@ -1355,7 +1402,7 @@ $('#rg-n-go').onclick=()=>{
   const t=$('#rg-n-txt').value.trim(),m=$('#rg-n-msg');
   if(!t){m.textContent='Escribe lo que tienes pendiente, aunque sea a medias.';return}
   if(RIESGO.test(t))showSafe();
-  const prompt=REG+`\n\nSituación: no tiene energía. Lo que tiene pendiente hoy: «${t}».\nSepara lo imprescindible hoy (como mucho 2 cosas, y en su versión más pequeña posible) de lo que puede esperar. Si algo se puede delegar, cancelar o hacer a medias, dilo. Añade una forma realista de descansar hoy.\nDevuelve solo JSON: {"imprescindible":["..."],"puede_esperar":["..."],"descanso":"...","riesgo":false}`;
+  const prompt=REG+`\n\nSituación: no tiene energía. Lo que tiene pendiente hoy: «${t}».${guiaTxt()}\nSepara lo imprescindible hoy (como mucho 2 cosas, y en su versión más pequeña posible) de lo que puede esperar. Si algo se puede delegar, cancelar o hacer a medias, dilo. Añade una forma realista de descansar hoy.\nDevuelve solo JSON: {"imprescindible":["..."],"puede_esperar":["..."],"descanso":"...","riesgo":false}`;
   run($('#rg-n-go'),m,$('#rg-n-ai'),'',prompt,(r,out)=>{
     if(r.riesgo)showSafe();
     out.append(listCard('Imprescindible hoy',r.imprescindible));
