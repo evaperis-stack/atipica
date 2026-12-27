@@ -527,11 +527,11 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
 <style>
 #perf-stats{display:block;text-decoration:none;color:inherit;border-color:var(--coral)}#perf-stats[hidden]{display:none}
 #v-estadisticas a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
-.st-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.st-k{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
 .kp{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center}
-.kp b{display:block;font-family:Archivo,Inter,sans-serif;font-size:24px}.kp span{font-size:12px;color:var(--mut)}
+.kp b{display:block;font-family:Archivo,Inter,sans-serif;font-size:24px}.kp span{font-size:12px;color:var(--mut)}.kp small{display:block;font-size:11px;color:var(--mut);margin-top:2px}.st-seg{margin:14px 0 4px}
 .st-bars{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:8px}
-.st-c{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:0}
+.st-c{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:0;position:relative}.st-c[data-n]::before{content:attr(data-n);position:absolute;left:50%;transform:translateX(-50%);top:-18px;font-size:11px;font-weight:700;color:var(--ink)}.st-bars{margin-top:22px!important}
 .st-c i{display:block;border-radius:2px 2px 0 0}.st-c i.a{background:var(--coral)}.st-c i.b{background:light-dark(#a24f12,#f6a664)}
 .st-ax{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}.sw.a{background:var(--coral)}.sw.b{background:light-dark(#a24f12,#f6a664)}
@@ -1567,7 +1567,7 @@ $('#h-go').onclick=()=>{
 
 /* Panel privado de la creadora: solo aparece si Supabase confirma que eres creadora */
 (()=>{
-  let ST=null,ER=null;
+  let ST=null,ER=null,PER='d7';
   const kpi=(n,l)=>{const d=el('div','kp');d.append(el('b','',String(n)),el('span','',l));return d};
   const days=(arr,keyFn,n)=>{const m=new Map(arr.map(x=>[x.d,x]));const out=[];const d=new Date();d.setDate(d.getDate()-(n-1));for(let i=0;i<n;i++){const k=ymd(d);out.push([k,keyFn(m.get(k))]);d.setDate(d.getDate()+1)}return out};
   function bars(title,rows,opts={}){
@@ -1575,22 +1575,36 @@ $('#h-go').onclick=()=>{
     const mx=Math.max(1,...rows.map(r=>(r[1]||0)+(r[2]||0)));
     const g=el('div','st-bars');g.setAttribute('role','img');
     g.setAttribute('aria-label',title+': '+rows.filter(r=>(r[1]||0)+(r[2]||0)>0).map(r=>`${fmtD(r[0])} ${(r[1]||0)+(r[2]||0)}`).join(', ')||title+': sin datos');
-    rows.forEach(r=>{const c=el('div','st-c');c.title=`${fmtD(r[0])}: ${(r[1]||0)+(r[2]||0)}`;
+    rows.forEach(r=>{const c=el('div','st-c');const tot=(r[1]||0)+(r[2]||0);c.title=`${fmtD(r[0])}: ${tot}`;if(tot)c.dataset.n=tot;
       const a=el('i','a');a.style.height=((r[1]||0)/mx*100)+'%';c.append(a);
       if(opts.stack){const b=el('i','b');b.style.height=((r[2]||0)/mx*100)+'%';c.append(b)}
       g.append(c)});
     const ax=el('div','st-ax');ax.append(el('span','',fmtD(rows[0][0])),el('span','',fmtD(rows[rows.length-1][0])));
     w.append(g,ax);
-    if(opts.legend){const lg=el('p','meta');lg.innerHTML='<span class="sw a"></span>Cuentas <span class="sw b"></span>Invitadas';w.append(lg)}
+    if(opts.legend){const tc=rows.reduce((t,r)=>t+(r[1]||0),0),ti=rows.reduce((t,r)=>t+(r[2]||0),0);const lg=el('p','meta');lg.innerHTML=`<span class="sw a"></span>Cuentas: <b>${tc}</b> <span class="sw b"></span>Invitadas: <b>${ti}</b>`;w.append(lg)}
+    else{const t=rows.reduce((a,r)=>a+(r[1]||0)+(r[2]||0),0);if(opts.total!==false)w.append(el('p','meta',`Total: ${t}`))}
     return w;
   }
   function render(){
     const box=$('#st-body');box.replaceChildren();
     if(!ST){box.append(el('p','empty','Este panel solo está disponible para la creadora de Atípica.'));return}
-    const k=el('div','st-k');k.append(kpi(ST.cuentas,'cuentas'),kpi(ST.activas7,'activas · 7 días'),kpi(ST.nuevas7,'nuevas · 7 días'),kpi(ST.ia_hoy,'ayudas IA hoy'),kpi(ST.ia7,'ayudas IA · 7 días'),kpi(ST.invitadas,'sesiones invitada'));box.append(k);
+    if(ST.periodos){
+      const NP={hoy:'Hoy',d7:'7 días',d30:'30 días',total:'Total'};
+      const sel=el('div','seg st-seg');sel.setAttribute('role','tablist');
+      Object.keys(NP).forEach(k=>{const b=el('button',PER===k?'on':'',NP[k]);b.setAttribute('role','tab');b.setAttribute('aria-selected',PER===k);b.onclick=()=>{PER=k;render()};sel.append(b)});box.append(sel);
+      const P=ST.periodos[PER]||{};const ia=(P.ia_c||0)+(P.ia_i||0);
+      const k=el('div','st-k');
+      const ki=kpi(ia,'ayudas de IA');const pl=(n,a,b)=>`${n} ${n===1?a:b}`;ki.append(el('small','',`${pl(P.ia_c||0,'cuenta','cuentas')} · ${pl(P.ia_i||0,'invitada','invitadas')}`));
+      k.append(ki,kpi(P.activas||0,'personas activas'),kpi(P.nuevas||0,PER==='total'?'cuentas en total':'cuentas nuevas'),kpi(P.invitadas||0,'sesiones invitada'));
+      box.append(k);
+      if(PER==='total'&&ST.periodos.total)box.append(el('p','meta','Las ayudas de IA se cuentan desde el 27 de diciembre de 2026.'));
+    }else{
+      const k=el('div','st-k');k.append(kpi(ST.cuentas,'cuentas'),kpi(ST.activas7,'activas · 7 días'),kpi(ST.nuevas7,'nuevas · 7 días'),kpi(ST.ia_hoy,'ayudas IA hoy'),kpi(ST.ia7,'ayudas IA · 7 días'),kpi(ST.invitadas,'sesiones invitada'));box.append(k);
+      box.append(el('p','meta','Para elegir periodo (hoy, 7 días, 30 días, total), ejecuta en Supabase el archivo 07-panel-periodos.'));
+    }
     box.append(bars('Cuentas nuevas · últimos 30 días',days(ST.nuevas_dia||[],x=>x?x.n:0,30)));
     box.append(bars('Ayudas de IA · últimos 30 días',days(ST.ia_dia||[],x=>x?x.c:0,30).map((r,i)=>[r[0],r[1],((ST.ia_dia||[]).find(x=>x.d===r[0])||{}).i||0]),{stack:true,legend:true}));
-    const sem=(ST.activas_semana||[]).map(x=>[x.d,x.n]);if(sem.length)box.append(bars('Personas activas por semana',sem));
+    const sem=(ST.activas_semana||[]).map(x=>[x.d,x.n]);if(sem.length)box.append(bars('Personas activas por semana',sem,{total:false}));
     const H={tareas:'Organizarme',ciclo:'Conocerme (ciclo)',eventos:'Actividad diaria',guia:'Mi guía sensorial'};
     const he=Object.entries(ST.herramientas||{}).sort((a,b)=>b[1]-a[1]);
     if(he.length){const w=el('article','res');w.append(el('h4','','Qué usan las cuentas'));const mx=Math.max(...he.map(x=>x[1]));
