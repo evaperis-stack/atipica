@@ -316,7 +316,11 @@ h3.sec small{font:400 14px Inter,sans-serif;color:var(--mut)}
 .steps{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
 .steps li{display:flex;gap:6px;align-items:center}
 .steps input[type=text]{flex:1;padding:10px 12px}
-.steps li.done input{text-decoration:line-through;color:var(--mut)}
+.steps li.done input,.steps li.done textarea{text-decoration:line-through;color:var(--mut)}
+.steps li.ed{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:start;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.steps li.ed:last-child{border-bottom:0}
+textarea.stx{grid-column:1/-1;min-height:0;resize:none;overflow:hidden;padding:10px 12px;line-height:1.35}
+.steps li.ed .ib{width:40px;height:40px;font-size:16px}
 .ib{width:44px;height:44px;flex:none;border-radius:8px;border:1.5px solid var(--line);background:none;font-size:18px;line-height:1}
 .ib:disabled{opacity:.35}
 .empty{color:var(--mut);font-size:15px;margin:4px 0 8px}
@@ -988,23 +992,26 @@ function taskCard(t,ctx){
 function toggleToday(t){const pm=$('#t-pri-msg');if(!t.today&&tasks.filter(x=>x.today&&!x.done).length>=3){pm.textContent='Ya tienes 3 tareas para hoy. Quita una antes de añadir otra: así el día sigue siendo abarcable.';return}pm.textContent='';t.today=!t.today;persist(t);render()}
 function editor(t){
   const w=el('div');
-  const ti=el('input');ti.type='text';ti.value=t.title;ti.id='ed-t-'+t.id;ti.setAttribute('aria-label','Nombre de la tarea');ti.style.marginTop='12px';
+  const ti=el('textarea','stx');ti.rows=1;ti.value=t.title;ti.id='ed-t-'+t.id;ti.setAttribute('aria-label','Nombre de la tarea');ti.style.marginTop='12px';
   ti.onchange=()=>{const v=ti.value.trim();if(v){t.title=v;persist(t)}};
   const ul=el('ul','steps');
   t.steps.forEach((s,i)=>{
-    const li=el('li',s.done?'done':'');
-    const inp=el('input');inp.type='text';inp.value=s.text;inp.id='ed-'+s.id;inp.setAttribute('aria-label','Paso '+(i+1));
+    const li=el('li',(s.done?'done ':'')+'ed');
+    const inp=el('textarea','stx');inp.rows=1;inp.value=s.text;inp.id='ed-'+s.id;inp.setAttribute('aria-label','Paso '+(i+1));
     inp.onchange=()=>{const v=inp.value.trim();if(v){s.text=v;persist(t)}};
     const mv=(j)=>{[t.steps[i],t.steps[j]]=[t.steps[j],t.steps[i]];persist(t);render()};
     const up=el('button','ib','↑');up.setAttribute('aria-label','Subir paso');up.disabled=i===0;up.onclick=()=>mv(i-1);
     const dn=el('button','ib','↓');dn.setAttribute('aria-label','Bajar paso');dn.disabled=i===t.steps.length-1;dn.onclick=()=>mv(i+1);
     const x=el('button','ib','×');x.setAttribute('aria-label','Quitar paso');x.onclick=()=>{t.steps.splice(i,1);persist(t);render()};
-    li.append(inp,up,dn,x);ul.append(li);
+    const sp=el('span');li.append(inp,sp,up,dn,x);ul.append(li);
   });
   const r=el('div','acts');
   r.append(btn('Añadir paso','',()=>{const s={id:nid(),text:'Nuevo paso',done:false};t.steps.push(s);persist(t);render();setTimeout(()=>{const e=document.getElementById('ed-'+s.id);if(e){e.focus();e.select()}},0)}));
   r.append(btn(t.steps.length?'Volver a dividir con IA':'Dividir con IA','ghost',()=>splitTask(t.id)));
-  w.append(ti,ul,r);return w;
+  w.append(ti,ul,r);
+  const grow=e=>{e.style.height='auto';e.style.height=(e.scrollHeight+3)+'px'};
+  w.querySelectorAll('textarea.stx').forEach(e=>{e.addEventListener('input',()=>grow(e));e.addEventListener('keydown',k=>{if(k.key==='Enter'){k.preventDefault();e.blur()}});requestAnimationFrame(()=>grow(e))});
+  return w;
 }
 async function aiSteps(prompt){const r=await ask(prompt);const p=Array.isArray(r?.pasos)?r.pasos.map(x=>String(x).trim()).filter(Boolean):[];if(!p.length)throw{};return p.slice(0,12).map(x=>({id:nid(),text:x.slice(0,200),done:false}))}
 const splitPrompt=title=>`${TBASE}
