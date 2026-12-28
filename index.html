@@ -331,12 +331,19 @@ details.bk summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;a
 .focus[hidden]{display:none}
 .fx-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .fx-step{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:clamp(28px,7vw,40px);line-height:1.15;margin:20px 0 6px;letter-spacing:-.02em}
-.fx-n{color:var(--mut);font-size:15px;margin:24px 0 0}
-.ring{display:grid;place-items:center;margin:18px auto;width:200px;height:200px;position:relative}
-.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.ring b{font:700 40px Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.presets button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.focus>.wrap{display:flex;flex-direction:column;min-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.fx-dots{display:flex;flex-wrap:wrap;gap:7px;margin:26px 0 0}
+.fx-dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.fx-dots i.ok{background:var(--coral)}
+.fx-dots i.cur{background:var(--ink)}
+.fx-sp{flex:1;min-height:24px}
+.lnk{background:none;border:0;padding:10px 4px;color:var(--mut);font-size:16px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.fx-t{margin-top:18px}
+.fx-bar{height:8px;border-radius:4px;background:var(--lila);overflow:hidden}
+.fx-bar b{display:block;height:100%;width:0;background:var(--coral);border-radius:4px;transition:width 1s linear}
+.fx-tm{color:var(--mut);font-size:14px;margin:4px 0 0;display:flex;align-items:center;gap:4px}
+.fx-tm .lnk{font-size:14px}
+.fx-lk{display:flex;justify-content:center;gap:28px;margin-top:6px}
 .big{width:100%;min-height:60px;font-size:20px;margin-top:18px}
 #hoy-tasks{display:grid;gap:12px}
 #hoy-tasks h3.sec{margin:6px 0 0}
@@ -605,14 +612,17 @@ Tu guía sensorial se guarda en tu cuenta, protegida igual que el ciclo. Cuando 
 </main>
 <div class="focus" id="fx" hidden role="dialog" aria-label="Modo un paso"><div class="wrap">
   <div class="fx-top"><span class="meta" id="fx-task"></span><button class="btn ghost" id="fx-close">Salir</button></div>
-  <p class="fx-n" id="fx-n"></p>
+  <div class="fx-dots" id="fx-dots" aria-hidden="true"></div>
+  <p class="vh" id="fx-n"></p>
   <p class="fx-step" id="fx-step"></p>
-  <div class="ring"><svg viewBox="0 0 200 200" width="200" height="200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--lila)" stroke-width="12"/><circle id="fx-arc" cx="100" cy="100" r="88" fill="none" stroke="var(--coral)" stroke-width="12" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="0"/></svg><b id="fx-time">05:00</b></div>
-  <div class="presets" id="fx-pre"></div>
-  <div class="acts" style="justify-content:center"><button class="btn" id="fx-play">Iniciar</button><button class="btn ghost" id="fx-reset">Reiniciar</button></div>
+  <div class="fx-t">
+    <button class="lnk" id="fx-tstart">Ponerme un ratito de 5 min</button>
+    <div id="fx-trun" hidden><div class="fx-bar"><b id="fx-bar"></b></div><p class="fx-tm"><span id="fx-tlab">Un ratito de 5 min</span> · <button class="lnk" id="fx-tstop">quitar</button></p></div>
+  </div>
   <div class="msg" id="fx-msg" role="status"></div>
+  <div class="fx-sp"></div>
   <button class="btn pri big" id="fx-done">Hecho</button>
-  <div class="acts" style="justify-content:center"><button class="btn ghost" id="fx-hard">Esto me cuesta</button><button class="btn ghost" id="fx-skip">Dejar para el final</button></div>
+  <div class="fx-lk"><button class="lnk" id="fx-hard">Me cuesta</button><button class="lnk" id="fx-skip">Luego</button></div>
 </div></div>
 
 <style>
@@ -1039,16 +1049,15 @@ $('#t-split').onclick=async()=>{
 $('#t-new').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#t-add').click()}});
 
 /* modo un paso */
-const fx={id:null,dur:300,left:300,end:0,timer:null,ac:null},CIRC=2*Math.PI*88;
-$('#fx-pre').innerHTML=[5,10,15,25].map(m=>`<button class="btn" data-m="${m}">${m} min</button>`).join('');
-$$('#fx-pre button').forEach(b=>b.onclick=()=>{stopT();fx.dur=fx.left=+b.dataset.m*60;$('#fx-msg').textContent='';drawT()});
+const fx={id:null,dur:300,end:0,timer:null};
 function cur(){const t=byId(fx.id);if(!t)return{};const i=t.steps.findIndex(s=>!s.done);return{t,i,s:t.steps[i]}}
-function openFx(id){fx.id=id;$('#fx').hidden=false;document.body.style.overflow='hidden';$('#fx-msg').textContent='';drawFx();drawT();$('#fx-done').focus()}
-function closeFx(){fx.id=null;stopT();fx.left=fx.dur;$('#fx').hidden=true;document.body.style.overflow='';render()}
+function openFx(id){fx.id=id;$('#fx').hidden=false;document.body.style.overflow='hidden';$('#fx-msg').textContent='';stopT();drawT();drawFx();$('#fx-done').focus()}
+function closeFx(){fx.id=null;stopT();$('#fx').hidden=true;document.body.style.overflow='';render()}
 function drawFx(){
   const {t,i,s}=cur();if(!t){closeFx();return}
   $('#fx-task').textContent=t.title;
-  if(!s){$('#fx-n').textContent='Tarea terminada';$('#fx-step').textContent='Hecho. Ya está.';$('#fx-done').textContent='Volver';$('#fx-hard').hidden=$('#fx-skip').hidden=true;return}
+  if(!s){$('#fx-dots').innerHTML=t.steps.map(()=>'<i class="ok"></i>').join('');stopT();drawT();$('#fx-n').textContent='Tarea terminada';$('#fx-step').textContent='Hecho. Ya está.';$('#fx-done').textContent='Volver';$('#fx-hard').hidden=$('#fx-skip').hidden=true;return}
+  $('#fx-dots').innerHTML=t.steps.map((x,k)=>`<i class="${x.done?'ok':k===i?'cur':''}"></i>`).join('');
   $('#fx-n').textContent=`Paso ${i+1} de ${t.steps.length}`;$('#fx-step').textContent=s.text;$('#fx-done').textContent='Hecho';
   $('#fx-hard').hidden=false;$('#fx-skip').hidden=t.steps.filter(x=>!x.done).length<2;
 }
@@ -1071,18 +1080,13 @@ Responde SOLO con JSON: {"pasos":["..."]}`);
   }catch(e){setErr($('#fx-msg'),e)}
   finally{b.disabled=false}
 };
-const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-function drawT(){$('#fx-time').textContent=fmt(fx.left);$('#fx-arc').style.strokeDashoffset=CIRC*(1-fx.left/fx.dur);$$('#fx-pre button').forEach(b=>b.classList.toggle('on',+b.dataset.m*60===fx.dur));$('#fx-play').textContent=fx.timer?'Pausar':(fx.left>0&&fx.left<fx.dur?'Continuar':'Iniciar')}
-function stopT(){if(fx.timer){clearInterval(fx.timer);fx.timer=null}}
-$('#fx-play').onclick=()=>{
-  if(fx.timer){fx.left=(fx.end-now())/1000;stopT();drawT();return}
-  if(fx.left<=0)fx.left=fx.dur;
-  try{fx.ac=fx.ac||new(window.AudioContext||window.webkitAudioContext)();fx.ac.resume()}catch{}
-  fx.end=now()+fx.left*1000;fx.timer=setInterval(tick,250);$('#fx-msg').textContent='';drawT();
-};
-$('#fx-reset').onclick=()=>{stopT();fx.left=fx.dur;drawT()};
-function tick(){fx.left=(fx.end-now())/1000;if(fx.left<=0){fx.left=0;stopT();beep();$('#fx-msg').textContent='Tiempo cumplido. Puedes parar aquí o darte otro rato.'}drawT()}
-function beep(){try{const a=fx.ac;if(!a)return;[0,.35,.7].forEach(d=>{const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+d;o.frequency.value=660;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.25);o.connect(g).connect(a.destination);o.start(s);o.stop(s+.3)})}catch{}}
+function drawT(){const on=!!fx.timer||fx.end>0;$('#fx-tstart').hidden=on;$('#fx-trun').hidden=!on;
+  const left=fx.timer?Math.max(0,(fx.end-now())/1000):0;$('#fx-bar').style.width=(fx.timer?100*(1-left/fx.dur):100)+'%';
+  $('#fx-tlab').textContent=fx.timer?'Un ratito de 5 min':'Ratito terminado'}
+function stopT(){if(fx.timer){clearInterval(fx.timer);fx.timer=null}fx.end=0}
+$('#fx-tstart').onclick=()=>{stopT();fx.end=now()+fx.dur*1000;fx.timer=setInterval(tick,1000);$('#fx-msg').textContent='';drawT()};
+$('#fx-tstop').onclick=()=>{stopT();$('#fx-msg').textContent='';drawT()};
+function tick(){if(now()>=fx.end){clearInterval(fx.timer);fx.timer=null;$('#fx-msg').textContent='Se acabó el ratito. ¿Sigues un poco más o lo dejas aquí? Las dos cosas valen.'}drawT()}
 
 /* hoy */
 function renderHoy(today){
