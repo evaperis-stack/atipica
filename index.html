@@ -831,12 +831,19 @@ let sub='decir';
 function setTab(g,t){$$(`.seg[data-group="${g}"] button`).forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$$(`.panel[data-group="${g}"]`).forEach(p=>p.classList.toggle('on',p.id==='p-'+t))}
 function setSub(s){sub=s;setTab('msg',s)}
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'hoy';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.bottom button').forEach(b=>{const on=b.dataset.nav===v;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});scrollTo(0,0)}
+/* Botón «atrás» del móvil: cierra la subpantalla abierta en vez de salir */
+function subPush(tag){try{history.pushState({sub:tag},'',location.href)}catch{}}
+addEventListener('popstate',()=>{
+  if(!$('#fx').hidden){closeFx();return}
+  if(typeof rgSel!=='undefined'&&rgSel){rgShow('');return}
+  const g=$('#p-guiones');if(g&&g.classList.contains('on')){setTab('msg','decir');scrollTo(0,0)}
+});
 function go(v){if(location.hash.slice(1)===v)route();else location.hash=v}
 addEventListener('hashchange',route);
 $$('nav.bottom button').forEach(b=>b.onclick=()=>go(b.dataset.nav));
 $$('.go,.tool').forEach(b=>b.onclick=()=>{if(b.dataset.sub)setTab(b.dataset.group||'msg',b.dataset.sub);go(b.dataset.go);if(b.dataset.focus)setTimeout(()=>{const f=document.getElementById(b.dataset.focus);if(f)f.focus()},50)});
 $$('.seg button').forEach(b=>b.onclick=()=>setTab(b.closest('.seg').dataset.group,b.dataset.tab));
-$('#d-frases').onclick=()=>{setTab('msg','guiones');scrollTo(0,0)};$('#g-back').onclick=()=>{setTab('msg','decir');scrollTo(0,0)};
+$('#d-frases').onclick=()=>{subPush('fl');setTab('msg','guiones');scrollTo(0,0)};$('#g-back').onclick=()=>{if(history.state&&history.state.sub==='fl')history.back();else{setTab('msg','decir');scrollTo(0,0)}};
 $$('#g-list button').forEach(b=>b.onclick=()=>{const t=$('#d-texto');t.value=GUIONES[+b.dataset.g][2];t.dispatchEvent(new Event('input',{bubbles:true}));setSub('decir');scrollTo(0,0);t.focus()});
 setSub('decir');setTab('cic','registro');route();
 $('#prof-btn').onclick=()=>go('perfil');
@@ -1115,7 +1122,7 @@ $('#t-new').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 /* modo un paso */
 const fx={id:null,dur:300,end:0,timer:null};
 function cur(){const t=byId(fx.id);if(!t)return{};const i=t.steps.findIndex(s=>!s.done);return{t,i,s:t.steps[i]}}
-function openFx(id){fx.id=id;$('#fx').hidden=false;document.body.style.overflow='hidden';$('#fx-msg').textContent='';stopT();drawT();drawFx();$('#fx-done').focus()}
+function openFx(id){if($('#fx').hidden)subPush('fx');fx.id=id;$('#fx').hidden=false;document.body.style.overflow='hidden';$('#fx-msg').textContent='';stopT();drawT();drawFx();$('#fx-done').focus()}
 function closeFx(){fx.id=null;stopT();$('#fx').hidden=true;document.body.style.overflow='';render()}
 function drawFx(){
   const {t,i,s}=cur();if(!t){closeFx();return}
@@ -1125,7 +1132,7 @@ function drawFx(){
   $('#fx-n').textContent=`Paso ${i+1} de ${t.steps.length}`;$('#fx-step').textContent=s.text;$('#fx-done').textContent='Hecho';
   $('#fx-hard').hidden=false;$('#fx-skip').hidden=t.steps.filter(x=>!x.done).length<2;
 }
-$('#fx-close').onclick=closeFx;
+$('#fx-close').onclick=()=>{if(history.state&&history.state.sub==='fx')history.back();else closeFx()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&fx.id)closeFx()});
 $('#fx-done').onclick=()=>{const {t,s}=cur();if(!t||!s){closeFx();return}s.done=true;logEv('pasos');if(t.steps.every(x=>x.done)){t.done=true;t.today=false;stopT();logEv('tareas')}persist(t);$('#fx-msg').textContent='';drawFx();render()};
 $('#fx-skip').onclick=()=>{const {t,i,s}=cur();if(!s)return;t.steps.splice(i,1);t.steps.push(s);persist(t);$('#fx-msg').textContent='Lo dejamos para el final.';drawFx()};
@@ -1545,7 +1552,7 @@ function rgShow(k){
   if(k==='guia')drawGuia();
   if(k==='sonido')snInit();
 }
-$$('[data-rg]').forEach(b=>b.onclick=()=>rgShow(b.dataset.rg));
+$$('[data-rg]').forEach(b=>b.onclick=()=>{const k=b.dataset.rg;if(!k&&history.state&&history.state.sub){history.back();return}if(k&&!rgSel)subPush('rg');rgShow(k)});
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='regular'&&rgSel)rgShow('')});
 
 /* Hay demasiado estímulo */
