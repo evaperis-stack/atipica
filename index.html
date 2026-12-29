@@ -118,6 +118,10 @@ button{cursor:pointer}
 .rg-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:start;border:0;border-radius:12px;padding:18px 16px;min-height:84px;color:var(--ink);font-family:Archivo,Inter,sans-serif;font-size:21px;font-weight:700}
 .rg-opt i{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:light-dark(#00000010,#ffffff12)}
 .rg-opt i svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rg-opt.o4{background:light-dark(#dccdbb,#2a2420)}
+.sn-play{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:72px;margin:18px 0 6px;border:0;border-radius:14px;background:var(--coral);color:#2a1a12;font:700 21px Archivo,Inter,sans-serif;cursor:pointer}
+.sn-play svg{width:28px;height:28px;fill:currentColor}
+#sn-vol{width:100%;accent-color:var(--coral)}
 .rg-opt.o1{background:light-dark(#e9c8bd,#3a1f1b)}.rg-opt.o2{background:light-dark(#e7d6b5,#2e2615)}.rg-opt.o3{background:light-dark(#f4d3b2,#3a2516)}
 .rg-guia{display:flex;flex-direction:column;gap:2px;text-align:start;background:none;border:1.5px dashed var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);min-height:64px}.rg-guia b{font-size:16px}.rg-guia span{font-size:14px;color:var(--mut)}
 .rg-p{display:none;padding-top:18px}.rg-p.on{display:block}
@@ -490,7 +494,20 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
       <button class="rg-opt o1" data-rg="estimulo"><i><svg viewBox="0 0 24 24"><path d="M3 12h2l2-6 3 12 3-9 2 5 2-2h4"/></svg></i>Hay demasiado estímulo</button>
       <button class="rg-opt o2" data-rg="energia"><i><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M6 10v4"/></svg></i>No tengo energía</button>
       <button class="rg-opt o3" data-rg="cabeza"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="7"/><path d="M9 10h6M9 13h4"/></svg></i>Tengo la cabeza llena</button>
+      <button class="rg-opt o4" data-rg="sonido"><i><svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2.5" y="13" width="4" height="7" rx="1.5"/><rect x="17.5" y="13" width="4" height="7" rx="1.5"/></svg></i>Ponme un sonido</button>
       <button class="rg-guia" data-rg="guia"><b>Mi guía sensorial</b><span>Opcional · Lo que te afecta y lo que te ayuda</span></button>
+    </div>
+
+    <div class="rg-p" id="rg-sonido">
+      <button class="rg-back" data-rg="">← Volver</button>
+      <h3>Ponme un sonido</h3>
+      <p class="small" style="margin-top:0">Con auriculares funciona mejor.</p>
+      <div class="chips" id="sn-tipo" role="radiogroup" aria-label="Sonido"></div>
+      <button class="sn-play" id="sn-play" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="sn-ico" d="M8 5l11 7-11 7z"/></svg><span id="sn-lab">Reproducir</span></button>
+      <div id="sn-vol-w"><label class="q" for="sn-vol">Volumen</label><input type="range" id="sn-vol" min="0" max="100" value="60"></div>
+      <label class="q">Apagar solo</label>
+      <div class="chips" id="sn-fin" role="radiogroup" aria-label="Apagar solo"></div>
+      <p class="small" id="sn-nota"></p>
     </div>
 
     <div class="rg-p" id="rg-estimulo">
@@ -1474,6 +1491,50 @@ const arr=x=>Array.isArray(x)?x.filter(v=>v!=null&&v!=='').map(v=>typeof v==='st
 const listCard=(title,items)=>{const d=el('article','res rg-l');d.append(el('h4','',title));const u=el('ul');arr(items).forEach(x=>u.append(el('li','',x)));d.append(u);return d};
 
 let rgSel='';
+/* Ponme un sonido: se genera en el móvil, sin archivos */
+const SN={tipo:'Lluvia',fin:'No',audio:null,url:{},t:null,fade:null};window.atipicaSN=SN;
+function snWav(tipo,g=1){
+  const sr=22050,L=sr*12,F=sr,N=L+F,x=new Float32Array(N);let b=0,p0=0,p1=0,p2=0;
+  for(let i=0;i<N;i++){const w=Math.random()*2-1;
+    if(tipo==='Ruido blanco')x[i]=w*.32;
+    else if(tipo==='Ruido marrón'){b=(b+.02*w)/1.02;x[i]=b*3.2}
+    else{p0=.99765*p0+w*.099;p1=.963*p1+w*.2965;p2=.57*p2+w*1.0526;x[i]=(p0+p1+p2+w*.1848)*.1}}
+  if(tipo==='Lluvia'){for(let k=0;k<N/sr*55;k++){const at=Math.floor(Math.random()*(N-800)),a=.04+Math.random()*.12,len=200+Math.floor(Math.random()*500);let y=0;for(let j=0;j<len;j++){y=y*.6+(Math.random()*2-1)*.4;x[at+j]+=y*a*Math.exp(-j/(len/5))}}}
+  const out=new Int16Array(L);
+  for(let i=0;i<L;i++){let v=x[i];if(i<F){const k=i/F;v=x[i]*k+x[L+i]*(1-k)}out[i]=Math.max(-1,Math.min(1,v*g))*32767}
+  const buf=new ArrayBuffer(44+L*2),d=new DataView(buf),ws=(o,t)=>{for(let i=0;i<t.length;i++)d.setUint8(o+i,t.charCodeAt(i))};
+  ws(0,'RIFF');d.setUint32(4,36+L*2,true);ws(8,'WAVE');ws(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);ws(36,'data');d.setUint32(40,L*2,true);
+  new Int16Array(buf,44).set(out);return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
+const SN_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function snVol(){return ($('#sn-vol').value/100)*(SN.fadeK??1)}
+function snSrc(){
+  const playing=SN.audio&&!SN.audio.paused;let key=SN.tipo,g=1;
+  if(SN_IOS){g=Math.round(snVol()*10)/10;key=SN.tipo+'@'+g}
+  if(!SN.url[key])SN.url[key]=snWav(SN.tipo,g);
+  if(SN.audio.src!==SN.url[key]){const old=SN.audio.src;if(SN_IOS&&old)setTimeout(()=>{Object.keys(SN.url).forEach(k=>{if(SN.url[k]===old&&k!==key){URL.revokeObjectURL(old);delete SN.url[k]}})},1500);const t=SN.audio.currentTime||0,same=SN.audio.dataset.tipo===SN.tipo;SN.audio.src=SN.url[key];SN.audio.dataset.tipo=SN.tipo;if(same){try{SN.audio.currentTime=t}catch{}}if(playing)SN.audio.play().catch(()=>{})}
+  if(!SN_IOS)SN.audio.volume=snVol();
+}
+function snStop(){if(SN.audio){SN.audio.pause()}clearTimeout(SN.t);clearInterval(SN.fade);SN.fadeK=1;snDraw()}
+function snPlay(){
+  if(!SN.audio){SN.audio=new Audio();SN.audio.loop=true;SN.audio.addEventListener('pause',snDraw);SN.audio.addEventListener('play',snDraw)}
+  SN.fadeK=1;snSrc();
+  SN.audio.play().catch(()=>{$('#sn-nota').textContent='No se ha podido reproducir. Prueba otra vez.'});
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:SN.tipo,artist:'Atípica'})}catch{}}
+  clearTimeout(SN.t);clearInterval(SN.fade);
+  const m=SN.fin==='15 min'?15:SN.fin==='30 min'?30:0;
+  if(m)SN.t=setTimeout(()=>{SN.fade=setInterval(()=>{SN.fadeK=Math.max(0,SN.fadeK-.1);if(SN.fadeK<=0){snStop();return}snSrc()},2000)},m*60000-20000);
+}
+function snDraw(){const on=SN.audio&&!SN.audio.paused;$('#sn-play').setAttribute('aria-pressed',!!on);$('#sn-lab').textContent=on?'Parar':'Reproducir';$('#sn-ico').setAttribute('d',on?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5l11 7-11 7z')}
+let snOk=false;
+function snInit(){
+  if(snOk)return;snOk=true;
+  chips('#sn-tipo','snt',['Lluvia','Ruido marrón','Ruido blanco'],'radio');chips('#sn-fin','snf',['No','15 min','30 min'],'radio');
+  $('#snt-0').checked=true;$('#snf-0').checked=true;
+  $$('#sn-tipo input').forEach(i=>i.onchange=()=>{SN.tipo=i.value;if(SN.audio&&!SN.audio.paused)snPlay()});
+  $$('#sn-fin input').forEach(i=>i.onchange=()=>{SN.fin=i.value;if(SN.audio&&!SN.audio.paused)snPlay()});
+  $('#sn-play').onclick=()=>{if(SN.audio&&!SN.audio.paused)snStop();else snPlay()};
+  let vt=null;$('#sn-vol').oninput=()=>{if(!SN.audio)return;if(SN_IOS){clearTimeout(vt);vt=setTimeout(snSrc,200)}else snSrc()};
+}
 function rgShow(k){
   rgSel=k;$('#rg-opts').hidden=!!k;
   $$('.rg-p').forEach(p=>p.classList.toggle('on',p.id==='rg-'+k));
@@ -1482,13 +1543,14 @@ function rgShow(k){
   if(k==='energia')drawEnergia();
   if(k==='cabeza')setTimeout(()=>$('#rg-c-txt').focus(),60);
   if(k==='guia')drawGuia();
+  if(k==='sonido')snInit();
 }
 $$('[data-rg]').forEach(b=>b.onclick=()=>rgShow(b.dataset.rg));
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='regular'&&rgSel)rgShow('')});
 
 /* Hay demasiado estímulo */
 const EST={
-  'Ruido':['Ponte auriculares o tapones, aunque no suene nada en ellos.','Aléjate de donde viene el ruido: otra habitación, el baño, el coche o la calle.','Si estás con gente, basta con: «Salgo un momento, ahora vuelvo».'],
+  'Ruido':['Ponte auriculares o tapones, aunque no suene nada en ellos. Si te ayuda, en «Ponme un sonido» tienes lluvia o ruido suave para tapar el resto.','Aléjate de donde viene el ruido: otra habitación, el baño, el coche o la calle.','Si estás con gente, basta con: «Salgo un momento, ahora vuelvo».'],
   'Luz':['Baja el brillo de la pantalla o apágala un rato.','Gafas de sol o gorra, también dentro si te hace falta.','Apaga las luces que puedas o busca una zona más en penumbra.'],
   'Gente':['Busca un sitio donde estar sola unos minutos: el baño también vale.','No tienes que hablar ahora. Puedes decir: «Necesito un momento, ahora vuelvo».','Si no puedes irte, deja de participar: escuchar sin hablar también vale.'],
   'Contacto o ropa':['Quítate o afloja lo que molesta: etiquetas, cinturón, pelo recogido, calcetines.','Pide espacio: «Ahora mismo no me va bien el contacto».','Si a ti te calma, busca presión firme: una manta pesada o una sudadera holgada.'],
