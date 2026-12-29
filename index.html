@@ -194,7 +194,12 @@ button{cursor:pointer}
 .bar h2{font-size:30px}.bar p{margin:6px 0 0;color:#dccbbd;font-size:15px}
 .seg{display:flex;gap:6px;background:var(--lila);border-radius:99px;padding:5px;margin:18px 0}
 .seg button{flex:1 1 0;min-width:0;white-space:nowrap;border:0;background:none;border-radius:99px;min-height:44px;font-weight:700;font-size:15px;color:var(--mut);padding:0 4px}
-.seg[data-group=tar] button,.seg[data-group=msg] button{font-size:14px}
+.seg[data-group=tar] button{font-size:14px}
+.fl-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-top:22px;color:inherit;font:inherit;cursor:pointer}
+.fl-card i{flex:none;width:40px;height:40px;border-radius:10px;background:var(--lila);display:flex;align-items:center;justify-content:center}
+.fl-card svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fl-card span{flex:1}.fl-card b{display:block;font-size:16px}.fl-card small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.fl-card em{font-style:normal;font-size:26px;color:var(--mut)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 .panel{display:none}.panel.on{display:block}
 label.q{display:block;font-weight:700;margin:20px 0 8px}
@@ -238,7 +243,6 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
     <div class="seg" role="tablist" data-group="msg">
       <button data-tab="decir" role="tab">Decir</button>
       <button data-tab="entender" role="tab">Entender</button>
-      <button data-tab="guiones" role="tab">Frases listas</button>
     </div>
 
     <div class="panel" id="p-decir" data-group="msg">
@@ -266,6 +270,7 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
       <div class="msg" id="d-msg" role="status"></div>
       <div class="out" id="d-out"></div>
       <button class="btn nuevo-bot" data-reset="d" hidden>Escribir otro mensaje</button>
+      <button class="fl-card" id="d-frases"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></i><span><b>¿Prefieres una frase ya hecha?</b><small>Frases listas para pedir tiempo, decir que no o cancelar</small></span><em aria-hidden="true">›</em></button>
     </div>
 
     <div class="panel" id="p-entender" data-group="msg">
@@ -288,7 +293,9 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
     </div>
 
     <div class="panel" id="p-guiones" data-group="msg">
-      <p>Elige una situación: te la dejo en «Decir». Completa lo que está entre corchetes y pulsa «No sé cómo decirlo».</p>
+      <button class="rg-back" id="g-back">← Volver</button>
+      <h3 style="margin:4px 0 6px">Frases listas</h3>
+      <p class="meta" style="margin-top:0">Elige una situación y te la dejo en «Decir» para que completes lo que va entre corchetes.</p>
       <div class="scripts" id="g-list"></div>
     </div>
   </div>
@@ -798,6 +805,7 @@ addEventListener('hashchange',route);
 $$('nav.bottom button').forEach(b=>b.onclick=()=>go(b.dataset.nav));
 $$('.go,.tool').forEach(b=>b.onclick=()=>{if(b.dataset.sub)setTab(b.dataset.group||'msg',b.dataset.sub);go(b.dataset.go);if(b.dataset.focus)setTimeout(()=>{const f=document.getElementById(b.dataset.focus);if(f)f.focus()},50)});
 $$('.seg button').forEach(b=>b.onclick=()=>setTab(b.closest('.seg').dataset.group,b.dataset.tab));
+$('#d-frases').onclick=()=>{setTab('msg','guiones');scrollTo(0,0)};$('#g-back').onclick=()=>{setTab('msg','decir');scrollTo(0,0)};
 $$('#g-list button').forEach(b=>b.onclick=()=>{const t=$('#d-texto');t.value=GUIONES[+b.dataset.g][2];t.dispatchEvent(new Event('input',{bubbles:true}));setSub('decir');scrollTo(0,0);t.focus()});
 setSub('decir');setTab('cic','registro');route();
 $('#prof-btn').onclick=()=>go('perfil');
