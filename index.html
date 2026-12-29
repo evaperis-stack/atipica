@@ -324,8 +324,14 @@ h3.sec small{font:400 14px Inter,sans-serif;color:var(--mut)}
 .addb{min-width:56px;font-size:26px;line-height:1;padding:0 14px}
 .task .th{display:flex;align-items:center;gap:10px}
 .task .tb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
-.task .tb h4{margin:0;font-size:17px}.task .tb .meta{margin:3px 0 0}
+.task .tb h4{margin:0;font-size:16px}.task .tb .meta{margin:3px 0 0}
 .task .th .btn{flex:none;min-height:40px;padding:6px 14px}
+.task .ck{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:var(--mut)}
+.task .ck svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.35}
+.task .ck:hover svg,.task .ck:focus-visible svg{opacity:1}
+.task .tx{flex:none;width:34px;height:34px;border:0;background:none;color:var(--mut);font-size:24px;line-height:1;padding:0;cursor:pointer;margin-right:-6px}
+#t-toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:50;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;max-width:560px;margin:0 auto}
+#t-toast[hidden]{display:none}#t-toast button{background:none;border:0;color:var(--coral);font-weight:700;font-size:15px;min-height:40px;padding:0 8px;cursor:pointer}
 .task .more{margin-top:10px;border-top:1.5px solid var(--line);padding-top:4px}
 .task{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
 .task.today{border-color:var(--coral)}
@@ -1014,11 +1020,13 @@ function taskCard(t,ctx){
   const h=el('div','th'),tb=el('button','tb');tb.setAttribute('aria-expanded',open);
   tb.append(el('h4','',t.title),el('p','meta',t.done?'Terminada':n?(d?`${d} de ${n} pasos`:`${n} pasos`):'Sin dividir'));
   tb.onclick=()=>{editing=open?null:t.id;confirmDel=null;render()};
+  if(!t.done){const ck=el('button','ck');ck.setAttribute('aria-label','Marcar «'+t.title+'» como hecha');ck.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';ck.onclick=()=>{t.done=true;if(t.today)t.today=false;persist(t);toast('Hecha. ¡Bien!',()=>{t.done=false;persist(t);render()});render()};h.append(ck)}
   h.append(tb);
   if(t.done)h.append(btn('Recuperar','',()=>{t.done=false;t.steps.forEach(s=>s.done=false);persist(t);render()}));
   else if(!n)h.append(btn('Dividir','pri',()=>splitTask(t.id)));
   else if(!t.today)h.append(btn('Para hoy','pri',()=>toggleToday(t)));
   else h.append(btn(d?'Seguir':'Empezar','pri',()=>openFx(t.id)));
+  if(!t.done){const x=el('button','tx','×');x.setAttribute('aria-label','Borrar «'+t.title+'»');x.onclick=()=>{const copy=JSON.parse(JSON.stringify(t));if(editing===t.id)editing=null;removeTask(t.id);toast('Tarea borrada.',()=>{tasks.push(copy);persist(copy);render()})};h.append(x)}
   c.append(h);
   if(d&&!t.done){const p=el('div','prog'),i=el('i');i.style.width=(d/n*100)+'%';p.append(i);c.append(p)}
   const m=el('div','msg');m.dataset.m=t.id;m.setAttribute('role','status');c.append(m);
@@ -1034,6 +1042,10 @@ function taskCard(t,ctx){
   }
   return c;
 }
+let toastT=null;
+function toast(txt,undo){let b=$('#t-toast');if(!b){b=el('div');b.id='t-toast';b.setAttribute('role','status');document.body.append(b)}
+  b.replaceChildren(el('span','',txt));if(undo){const u=el('button','','Deshacer');u.onclick=()=>{undo();b.hidden=true};b.append(u)}
+  b.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>b.hidden=true,6000)}
 function toggleToday(t){const pm=$('#t-pri-msg');if(!t.today&&tasks.filter(x=>x.today&&!x.done).length>=3){pm.textContent='Ya tienes 3 tareas para hoy. Quita una antes de añadir otra: así el día sigue siendo abarcable.';return}pm.textContent='';t.today=!t.today;persist(t);render()}
 function editor(t){
   const w=el('div');
