@@ -195,6 +195,7 @@ button{cursor:pointer}
 .seg{display:flex;gap:6px;background:var(--lila);border-radius:99px;padding:5px;margin:18px 0}
 .seg button{flex:1 1 0;min-width:0;white-space:nowrap;border:0;background:none;border-radius:99px;min-height:44px;font-weight:700;font-size:15px;color:var(--mut);padding:0 4px}
 .seg[data-group=tar] button{font-size:14px}
+button#d-ver.d-ver-l{display:block;margin:6px auto 0;font-weight:600;color:light-dark(#a24f12,#f6a664)}
 .fl-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-top:22px;color:inherit;font:inherit;cursor:pointer}
 .fl-card i{flex:none;width:40px;height:40px;border-radius:10px;background:var(--lila);display:flex;align-items:center;justify-content:center}
 .fl-card svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -265,7 +266,7 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
       <input id="d-otra" type="text" maxlength="200" placeholder="Cuéntalo con tus palabras. Ej.: molestar o estar metiendo la pata" hidden style="margin-top:8px">
       </details>
       <button class="main" id="d-go">¿Cómo suena?</button>
-      <button class="btn" id="d-ver" style="width:100%">No sé cómo decirlo: dame versiones</button>
+      <button class="lnk d-ver-l" id="d-ver">¿Solo tienes la idea? Te lo redacto</button>
       <p class="priv">No se guarda.</p>
       <div class="msg" id="d-msg" role="status"></div>
       <div class="out" id="d-out"></div>
