@@ -166,10 +166,10 @@ button{cursor:pointer}
       <div class="acts"><button class="btn pri" id="apn-si">Apoyar Atípica</button><button class="btn" id="apn-no">Ahora no</button></div>
     </article>
     <div class="tools">
-      <button class="tool t-com" data-go="mensajes"><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></i><b>Expresarme</b><span>Entender y escribir mensajes.</span></button>
-      <button class="tool t-des" data-go="tareas"><i><svg viewBox="0 0 24 24"><path d="M3.5 5.5l1.5 1.5l2.5 -2.5M3.5 11.5l1.5 1.5l2.5 -2.5M3.5 17.5l1.5 1.5l2.5 -2.5M11 6h9M11 12h9M11 18h9"/></svg></i><b>Organizarme</b><span>Empezar y organizar tareas.</span></button>
+      <button class="tool t-com" data-go="mensajes"><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></i><b>Expresarme</b><span>Dilo a tu manera. Entiende la suya.</span></button>
+      <button class="tool t-des" data-go="tareas"><i><svg viewBox="0 0 24 24"><path d="M3.5 5.5l1.5 1.5l2.5 -2.5M3.5 11.5l1.5 1.5l2.5 -2.5M3.5 17.5l1.5 1.5l2.5 -2.5M11 6h9M11 12h9M11 18h9"/></svg></i><b>Organizarme</b><span>Del caos a un primer paso.</span></button>
       <button class="tool t-reg" data-go="regular"><i><svg viewBox="0 0 24 24"><path d="M5 21c.5 -4.5 2.5 -8 7 -10"/><path d="M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3"/></svg></i><b>Regularme</b><span>Para cuando todo es demasiado.</span></button>
-      <button class="tool t-con" data-go="ciclo"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" style="fill:currentColor;stroke:none"/></svg></i><b>Conocerme</b><span>Tu ciclo y tus patrones.</span></button>
+      <button class="tool t-con" data-go="ciclo"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" style="fill:currentColor;stroke:none"/></svg></i><b>Conocerme</b><span>Tus ritmos, tu energía y tu ciclo.</span></button>
     </div>
     <div class="start">
       <label class="q" for="h-q">¿No sabes por dónde empezar? <small>Cuéntalo como te salga y te digo qué te puede ayudar.</small></label>
@@ -233,7 +233,7 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
 .scripts b{display:block}.scripts span{font-size:15px;color:var(--mut)}
 </style>
 <section class="view" id="v-mensajes">
-  <div class="bar"><div class="wrap"><h2>Expresarme</h2><p>Escribe a tu manera. Te digo cómo puede sonar, y decides tú.</p></div></div>
+  <div class="bar"><div class="wrap"><h2>Expresarme</h2><p>Dilo a tu manera. Entiende la suya.</p></div></div>
   <div class="wrap">
     <div class="seg" role="tablist" data-group="msg">
       <button data-tab="decir" role="tab">Decir</button>
@@ -243,7 +243,7 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
 
     <div class="panel" id="p-decir" data-group="msg">
       <button class="nuevo-top" data-reset="d" hidden>↺ Empezar de nuevo</button>
-      <label class="q" for="d-texto">Escríbelo a tu manera <small>Tal cual lo mandarías. Si aún no sabes cómo, escribe lo que quieres decir.</small></label>
+      <label class="q" for="d-texto">Escríbelo a tu manera</label>
       <div class="field">
         <textarea id="d-texto" placeholder="Ej.: El jueves no me puedo quedar más tarde."></textarea>
         <button class="mic" data-for="d-texto" hidden aria-label="Dictar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -251,16 +251,18 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
       <p class="partial" id="d-texto-p"></p>
       <label class="q">¿A quién?</label>
       <div class="chips" id="d-dest"></div>
-      <label class="q" for="d-rel">Algo más sobre esa persona <small>(opcional)</small></label>
+      <details class="bk afinar"><summary>Afinar <small>(opcional)</small></summary>
+      <label class="q" for="d-rel">Algo más sobre esa persona</label>
       <input type="text" id="d-rel" placeholder="Ej.: es muy seria, nos conocemos poco">
       <label class="q">¿Por dónde?</label>
       <div class="chips" id="d-canal"></div>
       <label class="q">¿Qué te preocupa? <small>(puedes marcar varias)</small></label>
       <div class="chips" id="d-preoc"></div>
       <input id="d-otra" type="text" maxlength="200" placeholder="Cuéntalo con tus palabras. Ej.: molestar o estar metiendo la pata" hidden style="margin-top:8px">
+      </details>
       <button class="main" id="d-go">¿Cómo suena?</button>
       <button class="btn" id="d-ver" style="width:100%">No sé cómo decirlo: dame versiones</button>
-      <p class="priv">Lo que escribes se envía a Claude para preparar la respuesta. La app no lo guarda.</p>
+      <p class="priv">No se guarda.</p>
       <div class="msg" id="d-msg" role="status"></div>
       <div class="out" id="d-out"></div>
       <button class="btn nuevo-bot" data-reset="d" hidden>Escribir otro mensaje</button>
@@ -279,7 +281,7 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
       <label class="q" for="e-ctx">¿Qué había pasado antes? <small>(opcional)</small></label>
       <textarea id="e-ctx" style="min-height:90px;padding-inline-end:14px" placeholder="Ej.: le había dicho que no iba a ir a la cena"></textarea>
       <button class="main" id="e-go">¿Qué querrá decir?</button>
-      <p class="priv">Son posibles lecturas, no certezas. Si sigues con dudas, preguntar directamente también está bien.</p>
+      <p class="priv">Son posibles lecturas, no certezas.</p>
       <div class="msg" id="e-msg" role="status"></div>
       <div class="out" id="e-out"></div>
       <button class="btn nuevo-bot" data-reset="e" hidden>Entender otro mensaje</button>
@@ -306,6 +308,17 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
 .btn:disabled{opacity:.6}
 h3.sec{font-size:20px;margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 h3.sec small{font:400 14px Inter,sans-serif;color:var(--mut)}
+.flow{list-style:none;display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:0;margin:4px 0 16px;counter-reset:none}
+.flow li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--mut);position:relative}
+.flow li+li::before{content:"";position:absolute;top:15px;right:calc(50% + 18px);width:calc(100% - 36px);height:1.5px;background:var(--line)}
+.flow b{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:14px}
+.addrow{display:flex;gap:8px;align-items:stretch}.addrow .field{flex:1;margin:0}
+.addb{min-width:56px;font-size:26px;line-height:1;padding:0 14px}
+.task .th{display:flex;align-items:center;gap:10px}
+.task .tb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.task .tb h4{margin:0;font-size:17px}.task .tb .meta{margin:3px 0 0}
+.task .th .btn{flex:none;min-height:40px;padding:6px 14px}
+.task .more{margin-top:10px;border-top:1.5px solid var(--line);padding-top:4px}
 .task{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
 .task.today{border-color:var(--coral)}
 .task h4{margin:0;font-size:17px}
@@ -324,7 +337,14 @@ textarea.stx{grid-column:1/-1;min-height:0;resize:none;overflow:hidden;padding:1
 .ib{width:44px;height:44px;flex:none;border-radius:8px;border:1.5px solid var(--line);background:none;font-size:18px;line-height:1}
 .ib:disabled{opacity:.35}
 .empty{color:var(--mut);font-size:15px;margin:4px 0 8px}
+.status[hidden]{display:none}
+details.mas{margin:0}details.mas summary{cursor:pointer;font-weight:700;color:light-dark(#a24f12,#f6a664);min-height:40px;display:flex;align-items:center}details.mas[open] summary{margin-bottom:4px}
+.now.vacio{background:none;border:0;padding:0;box-shadow:none;margin-bottom:12px}
 details.bk{margin:22px 0;font-size:15px;border-top:1.5px solid var(--line);padding-top:6px}
+.rg-val{font-weight:600;color:var(--coral);margin:4px 0 2px}
+.rg-fin{color:var(--mut);font-size:15px;text-align:center;margin:22px 0 4px}
+.rg-ul{margin:4px 0 8px;padding-left:20px;line-height:1.5}.rg-ul li{margin:6px 0}
+.afinar{margin-top:8px}.afinar summary small{color:var(--mut);font-weight:400;margin-left:6px}
 details.bk summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .confirm{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--lila);font-size:15px}
 .focus{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom))}
@@ -349,45 +369,28 @@ details.bk summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;a
 #hoy-tasks h3.sec{margin:6px 0 0}
 </style>
 <section class="view" id="v-tareas">
-  <div class="bar"><div class="wrap"><h2>Organizarme</h2><p>Para cuando no sabes por dónde empezar.</p><span class="status" id="t-status">Guardado solo en este dispositivo</span></div></div>
+  <div class="bar"><div class="wrap"><h2>Organizarme</h2><p>Del caos a un primer paso.</p><span class="status" id="t-status" hidden>Guardado solo en este dispositivo</span></div></div>
   <div class="wrap">
-    <div class="seg" role="tablist" data-group="tar">
-      <button data-tab="capturar" role="tab">Capturar</button>
-      <button data-tab="dividir" role="tab">Dividir</button>
-      <button data-tab="priorizar" role="tab">Priorizar</button>
-      <button data-tab="hacer" role="tab">Hacer</button>
-    </div>
-    <div class="panel" id="p-capturar" data-group="tar">
+    <ol class="flow" aria-label="Cómo funciona"><li><b>1</b>Anótalo</li><li><b>2</b>Divídelo</li><li><b>3</b>Elige</li><li><b>4</b>Hazlo</li></ol>
     <div class="newt">
-      <label class="q" for="t-new" style="margin:0">¿Qué tienes en la cabeza?</label>
-      <div class="field">
-        <input type="text" id="t-new" placeholder="Ej.: ordenar el armario" style="padding-inline-end:58px" autocomplete="off">
-        <button class="mic" data-for="t-new" hidden aria-label="Dictar" style="top:0"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <label class="vh" for="t-new">¿Qué tienes en la cabeza?</label>
+      <div class="addrow">
+        <div class="field">
+          <input type="text" id="t-new" placeholder="¿Qué tienes en la cabeza?" style="padding-inline-end:58px" autocomplete="off">
+          <button class="mic" data-for="t-new" hidden aria-label="Dictar" style="top:0"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        </div>
+        <button class="btn pri addb" id="t-add" aria-label="Anotar">+</button>
       </div>
+      <button class="btn" id="t-split" hidden>Dividir en pasos</button>
       <p class="partial" id="t-new-p"></p>
-      <div class="row"><button class="btn pri" id="t-add">Guardar</button><button class="btn" id="t-split">Guardar y dividir en pasos</button></div>
       <div class="msg" id="t-msg" role="status"></div>
     </div>
-      <h3 class="sec">Recién anotadas <small>sin dividir</small></h3>
-      <div id="t-inbox"></div>
-    </div>
-    <div class="panel" id="p-dividir" data-group="tar">
-      <p class="meta" style="margin:0 0 12px">Parte cada tarea en pasos pequeños, con IA o escribiéndolos tú.</p>
-      <div id="t-div"></div>
-    </div>
-    <div class="panel" id="p-priorizar" data-group="tar">
-      <p class="meta" style="margin:0 0 4px">Elige como mucho 3 tareas para hoy. El resto puede esperar.</p>
-      <h3 class="sec">Para hoy <small id="t-hoy-n">0 de 3</small></h3>
-      <div class="msg" id="t-pri-msg" role="status"></div>
-      <div id="t-pri"></div>
-    </div>
-    <div class="panel" id="p-hacer" data-group="tar">
-      <h3 class="sec">Para hoy</h3>
-      <div id="t-today"></div>
-      <h3 class="sec">Más adelante</h3>
-      <div id="t-later"></div>
-      <details class="bk"><summary id="t-done-sum">Terminadas (0)</summary><div id="t-done"></div></details>
-    </div>
+    <h3 class="sec">Hoy <small id="t-hoy-n">máximo 3</small></h3>
+    <div class="msg" id="t-pri-msg" role="status"></div>
+    <div id="t-today"></div>
+    <h3 class="sec">Pendientes</h3>
+    <div id="t-later"></div>
+    <details class="bk"><summary id="t-done-sum">Terminadas (0)</summary><div id="t-done"></div></details>
   </div>
 </section>
 <style>
@@ -416,7 +419,7 @@ details.bk summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;a
 input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px}
 </style>
 <section class="view" id="v-ciclo">
-  <div class="bar"><div class="wrap"><h2>Conocerme</h2><p>Tu ciclo puede cambiar tu energía, tu sensibilidad y tu concentración.</p></div></div>
+  <div class="bar"><div class="wrap"><h2>Conocerme</h2><p>Tus ritmos, tu energía y tu ciclo.</p></div></div>
   <div class="wrap">
     <div class="res" id="c-inv" style="margin-top:20px"><h4>El registro del ciclo necesita una cuenta</h4><p class="txt">Son datos de salud, así que solo los guardamos en una cuenta protegida: nunca en el dispositivo ni sin registro. Crear una cuenta es gratis y solo necesitas tu email.</p><div class="acts"><button class="btn pri" id="c-inv-crear">Crear cuenta gratuita</button></div></div>
     <div class="seg" role="tablist" data-group="cic">
@@ -427,11 +430,11 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
     <div class="now" id="c-now" style="margin-top:0"></div>
     <div class="cbtns" id="c-btns"></div>
     <div class="msg" id="c-msg" role="status"></div>
-    <h3 class="sec">Hoy noto… <small>solo si pasa algo</small></h3>
+    <h3 class="sec">Hoy noto…</h3>
     <div class="icons" id="c-sint"></div>
-    <h3 class="sec">Hoy va bien… <small>también cuenta</small></h3>
+    <h3 class="sec">Hoy va bien…</h3>
     <div class="icons" id="c-bien"></div>
-    <article class="res info" id="c-info" style="margin-top:20px"></article>
+    <details class="bk" style="margin-top:20px"><summary id="c-info-s">Saber más</summary><article class="res info" id="c-info"></article></details>
     </div>
     <div class="panel" id="p-evolucion" data-group="cic">
     <h3 class="sec">Tus patrones</h3>
@@ -451,7 +454,7 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
       <div class="msg" id="c-cmsg" role="status"></div>
     </div>
     </div>
-    <p class="small">Las fases y previsiones son estimaciones orientativas a partir de tus fechas. No sirven como anticonceptivo ni para diagnosticar nada.</p>
+    <p class="small">Estimaciones orientativas. No sirven como anticonceptivo ni para diagnosticar.</p>
   </div>
 </section>
 <section class="view" id="v-regular">
@@ -469,6 +472,9 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
       <h3>¿Qué te está saturando?</h3>
       <div class="chips" id="rg-e-chips"></div>
       <div class="rg-list" id="rg-e-out"></div>
+      <details class="bk"><summary>Otras cosas que pueden ayudar</summary>
+        <ul class="rg-ul"><li>Muévete como te pida el cuerpo: balancearte, mover las manos, caminar. Sin culpa.</li><li>A veces calma más añadir que quitar: una manta, abrazar un cojín, una ducha caliente.</li><li>Silencia el móvil y deja para luego lo que pueda esperar.</li></ul>
+      </details>
       <div class="rg-more">
         <button class="btn" id="rg-e-mas">Ayúdame más</button>
         <div id="rg-e-box" hidden>
@@ -480,6 +486,7 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
           <div id="rg-e-ai"></div>
         </div>
       </div>
+      <p class="rg-fin">Regularte también cuenta. Date tiempo.</p>
     </div>
 
     <div class="rg-p" id="rg-energia">
@@ -499,6 +506,7 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
           <div id="rg-n-ai"></div>
         </div>
       </div>
+      <p class="rg-fin">Regularte también cuenta. Date tiempo.</p>
     </div>
 
     <div class="rg-p" id="rg-cabeza">
@@ -510,6 +518,7 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
       <div class="row"><button class="btn pri" id="rg-c-go">Ordénamelo</button><button class="btn" id="rg-c-yo">Elijo yo una</button></div>
       <div class="msg" id="rg-c-msg" role="status"></div>
       <div id="rg-c-out"></div>
+      <p class="rg-fin">Regularte también cuenta. Date tiempo.</p>
     </div>
 
     <div class="rg-p" id="rg-guia">
@@ -573,15 +582,15 @@ Con una cuenta gratuita tienes 20 ayudas de IA al día, tus datos se guardan pro
     <h3 class="sec">Aspecto</h3>
     <div class="res"><p class="txt" id="tema-l">Colores de la app</p><div class="chips" id="tema" role="radiogroup" aria-labelledby="tema-l"></div></div>
     <h3 class="sec">Privacidad</h3>
-    <div class="res"><p class="txt">Tus tareas, tu ciclo y tus síntomas se guardan en tu cuenta, en servidores en Europa, y solo puedes verlos tú.
+    <div class="res"><p class="txt">Tus datos son solo tuyos y la IA nunca ve tu ciclo.</p><details class="mas"><summary>Leer más</summary><p class="txt">Tus tareas, tu ciclo y tus síntomas se guardan en tu cuenta, en servidores en Europa, y solo puedes verlos tú.
 Cuando pides ayuda a la IA (en Expresarme, Organizarme, Regularme o «¿No sabes por dónde empezar?»), el texto que escribes se envía a Claude, de Anthropic, para preparar la respuesta. La app no lo guarda. Lo que escribes en «Tengo la cabeza llena» tampoco se guarda: solo lo que tú decidas convertir en tarea.
 Los datos de tu ciclo nunca se envían a la IA.
-Tu guía sensorial se guarda en tu cuenta, protegida igual que el ciclo. Cuando pides ayuda en Regularme, a la IA solo se envía la lista de lo que te afecta y te ayuda, nunca tus notas.</p></div>
+Tu guía sensorial se guarda en tu cuenta, protegida igual que el ciclo. Cuando pides ayuda en Regularme, a la IA solo se envía la lista de lo que te afecta y te ayuda, nunca tus notas.</p></details></div>
     <h3 class="sec">Mis datos</h3>
     <div class="res" id="perf-imp" style="margin-bottom:12px"><h4>Tareas de invitada en este dispositivo</h4><p class="txt imp-t"></p><div class="acts"><button class="btn pri imp-si">Pasarlas a mi cuenta</button></div><div class="msg imp-m" role="status"></div></div>
     <div class="res">
       <h4>Copia de seguridad de tus tareas</h4>
-      <p class="meta">Copia tus tareas para guardarlas en una nota o un email, o pega una copia anterior para recuperarlas.</p>
+      <p class="meta">Guárdalas en una nota o recupéralas desde una copia.</p>
       <div class="acts"><button class="btn" id="t-exp">Copiar mis tareas</button></div>
       <textarea id="t-imp" placeholder="Pega aquí una copia" style="min-height:90px;margin-top:10px;padding-inline-end:14px"></textarea>
       <div class="acts"><button class="btn" id="t-impb">Recuperar desde la copia</button></div>
@@ -589,9 +598,10 @@ Tu guía sensorial se guarda en tu cuenta, protegida igual que el ciclo. Cuando 
     </div>
     <h3 class="sec" id="ayuda">Ayuda</h3>
     <div class="res">
-      <h4>Cómo instalar Atípica en el móvil</h4>
+      <details class="mas"><summary>Cómo instalar Atípica en el móvil</summary>
       <p class="txt"><b>Android (Chrome):</b> abre la web, pulsa el menú ⋮ y elige «Instalar aplicación».
 <b>iPhone (Safari):</b> abre la web, pulsa Compartir y elige «Añadir a pantalla de inicio».</p>
+    </details>
     </div>
     <section class="eva" id="apoya" aria-labelledby="apoya-t">
       <div class="eva-h"><span class="eva-av" aria-hidden="true">E</span><div><h3 id="apoya-t">Hola, soy Eva</h3><p class="eva-s">Creadora de Atípica</p></div></div>
@@ -782,7 +792,7 @@ $$('nav.bottom button').forEach(b=>b.onclick=()=>go(b.dataset.nav));
 $$('.go,.tool').forEach(b=>b.onclick=()=>{if(b.dataset.sub)setTab(b.dataset.group||'msg',b.dataset.sub);go(b.dataset.go);if(b.dataset.focus)setTimeout(()=>{const f=document.getElementById(b.dataset.focus);if(f)f.focus()},50)});
 $$('.seg button').forEach(b=>b.onclick=()=>setTab(b.closest('.seg').dataset.group,b.dataset.tab));
 $$('#g-list button').forEach(b=>b.onclick=()=>{const t=$('#d-texto');t.value=GUIONES[+b.dataset.g][2];t.dispatchEvent(new Event('input',{bubbles:true}));setSub('decir');scrollTo(0,0);t.focus()});
-setSub('decir');setTab('tar','capturar');setTab('cic','registro');route();
+setSub('decir');setTab('cic','registro');route();
 $('#prof-btn').onclick=()=>go('perfil');
 $('#hoy-apoya').onclick=e=>{e.preventDefault();go('perfil');setTimeout(()=>{const a=document.getElementById('apoya');if(a)a.scrollIntoView({block:'start'})},60)};
 
@@ -942,7 +952,7 @@ try{const a=JSON.parse(localStorage.getItem(LK)||'[]');if(Array.isArray(a))tasks
 const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(tasks))}catch{}};
 const byId=id=>tasks.find(t=>t.id===id);
 const chain={};
-function setStatus(s){$('#t-status').textContent=s==='db'?'Sincronizado con tu cuenta':s==='err'?'No se ha podido guardar el último cambio':window.ATIPICA_INVITADA?'Modo invitada: guardado solo en este dispositivo':'Guardado solo en este dispositivo'}
+function setStatus(s){$('#t-status').hidden=(s==='db');$('#t-status').textContent=s==='db'?'Sincronizado con tu cuenta':s==='err'?'No se ha podido guardar el último cambio':window.ATIPICA_INVITADA?'Modo invitada: guardado solo en este dispositivo':'Guardado solo en este dispositivo'}
 function persist(t){t.updated=now();if(mode==='db'){const id=t.id,data=JSON.parse(JSON.stringify(t));chain[id]=(chain[id]||Promise.resolve()).then(()=>col.doc(id).set(data)).then(()=>setStatus('db'),()=>setStatus('err'))}else saveLocal()}
 function removeTask(id){tasks=tasks.filter(t=>t.id!==id);if(mode==='db')chain[id]=(chain[id]||Promise.resolve()).then(()=>col.doc(id).delete()).catch(()=>setStatus('err'));else saveLocal();render()}
 (async()=>{try{
@@ -966,44 +976,46 @@ function flash(txt){$('#t-msg').textContent=txt}
 function render(){
   const act=tasks.filter(t=>!t.done).sort((a,b)=>(a.created||0)-(b.created||0));
   const today=act.filter(t=>t.today),later=act.filter(t=>!t.today),done=tasks.filter(t=>t.done).sort((a,b)=>(b.updated||0)-(a.updated||0));
-  $('#t-hoy-n').textContent=today.length+' de 3';
-  fill('#t-inbox',act.filter(t=>!t.steps.length),'Nada pendiente de dividir. Lo que anotes aparecerá aquí.','inbox');
-  fill('#t-div',act,'No hay tareas. Anota alguna en «Capturar».','div');
-  fill('#t-pri',act,'No hay tareas que priorizar. Anota alguna en «Capturar».','pri');
-  fill('#t-today',today,'Nada para hoy todavía. Elige hasta 3 en «Priorizar».','hacer');
-  fill('#t-later',later,'No hay más tareas.','hacer');
+  $('#t-hoy-n').textContent=today.length?today.length+' de 3':'máximo 3';
+  fill('#t-today',today,later.length?'Elige hasta 3 tareas con «Para hoy».':'Nada para hoy.','hoy');
+  fill('#t-later',later,'Aquí aparecerá lo que anotes.','pend');
   $('#t-done-sum').textContent='Terminadas ('+done.length+')';
-  fill('#t-done',done,'Aún ninguna.','hacer');
+  fill('#t-done',done,'Aún ninguna.','done');
   renderHoy(today);renderCalm();
   if(fx.id)drawFx();
 }
 function fill(sel,list,emptyTxt,ctx){const box=$(sel);box.replaceChildren();if(!list.length){box.append(el('p','empty',emptyTxt));return}list.forEach(t=>box.append(taskCard(t,ctx)))}
 function taskCard(t,ctx){
   const c=el('article','task'+(t.today&&!t.done?' today':''));
-  c.append(el('h4','',t.title));
-  const {n,d}=prog(t);
-  if(n){const p=el('div','prog'),i=el('i');i.style.width=(d/n*100)+'%';p.append(i);c.append(p,el('p','meta',`${d} de ${n} pasos`+(t.today&&ctx!=='pri'?' · para hoy':'')))}else c.append(el('p','meta','Sin pasos todavía'+(t.today&&ctx!=='pri'?' · para hoy':'')));
-  const a=el('div','acts'),del=()=>btn('Borrar','ghost',()=>{confirmDel=t.id+ctx;render()});
-  if(t.done)a.append(btn('Recuperar','',()=>{t.done=false;t.steps.forEach(s=>s.done=false);persist(t);render()}),del());
-  else if(ctx==='inbox')a.append(btn('Divídemela','pri',()=>splitTask(t.id)),btn('Escribir los pasos yo','',()=>{editing=t.id;setTab('tar','dividir');render()}),del());
-  else if(ctx==='div'){
-    if(n)a.append(btn(editing===t.id?'Cerrar edición':'Editar pasos','pri',()=>{editing=editing===t.id?null:t.id;render()}));
-    else a.append(btn('Divídemela','pri',()=>splitTask(t.id)),btn(editing===t.id?'Cerrar':'Escribir los pasos yo','',()=>{editing=editing===t.id?null:t.id;render()}));
-    a.append(del());
-  }
-  else if(ctx==='pri')a.append(btn(t.today?'Quitar de hoy':'Para hoy',t.today?'':'pri',()=>toggleToday(t)));
-  else a.append(n?btn(d?'Seguir':'Empezar','pri',()=>openFx(t.id)):btn('Dividir primero','',()=>setTab('tar','dividir')));
-  c.append(a);
-  if(confirmDel===t.id+ctx){const k=el('div','confirm');k.append(el('span','',`¿Borrar «${t.title}»? No se puede deshacer.`));const r=el('div','acts');r.append(btn('Sí, borrar','pri',()=>{confirmDel=null;removeTask(t.id)}),btn('Cancelar','',()=>{confirmDel=null;render()}));k.append(r);c.append(k)}
-  if(ctx==='div'&&editing===t.id&&!t.done)c.append(editor(t));
+  const {n,d}=prog(t),open=editing===t.id;
+  const h=el('div','th'),tb=el('button','tb');tb.setAttribute('aria-expanded',open);
+  tb.append(el('h4','',t.title),el('p','meta',t.done?'Terminada':n?(d?`${d} de ${n} pasos`:`${n} pasos`):'Sin dividir'));
+  tb.onclick=()=>{editing=open?null:t.id;confirmDel=null;render()};
+  h.append(tb);
+  if(t.done)h.append(btn('Recuperar','',()=>{t.done=false;t.steps.forEach(s=>s.done=false);persist(t);render()}));
+  else if(!n)h.append(btn('Dividir','pri',()=>splitTask(t.id)));
+  else if(!t.today)h.append(btn('Para hoy','pri',()=>toggleToday(t)));
+  else h.append(btn(d?'Seguir':'Empezar','pri',()=>openFx(t.id)));
+  c.append(h);
+  if(d&&!t.done){const p=el('div','prog'),i=el('i');i.style.width=(d/n*100)+'%';p.append(i);c.append(p)}
   const m=el('div','msg');m.dataset.m=t.id;m.setAttribute('role','status');c.append(m);
+  if(open){
+    const mo=el('div','more');
+    if(!t.done)mo.append(editor(t));
+    const a=el('div','acts');
+    if(!t.done&&(t.today||!n))a.append(btn(t.today?'Quitar de hoy':'Para hoy','',()=>toggleToday(t)));
+    a.append(btn('Borrar','ghost',()=>{confirmDel=t.id;render()}));
+    mo.append(a);
+    if(confirmDel===t.id){const k=el('div','confirm');k.append(el('span','',`¿Borrar «${t.title}»? No se puede deshacer.`));const r=el('div','acts');r.append(btn('Sí, borrar','pri',()=>{confirmDel=null;removeTask(t.id)}),btn('Cancelar','',()=>{confirmDel=null;render()}));k.append(r);mo.append(k)}
+    c.append(mo);
+  }
   return c;
 }
 function toggleToday(t){const pm=$('#t-pri-msg');if(!t.today&&tasks.filter(x=>x.today&&!x.done).length>=3){pm.textContent='Ya tienes 3 tareas para hoy. Quita una antes de añadir otra: así el día sigue siendo abarcable.';return}pm.textContent='';t.today=!t.today;persist(t);render()}
 function editor(t){
   const w=el('div');
-  const ti=el('textarea','stx');ti.rows=1;ti.value=t.title;ti.id='ed-t-'+t.id;ti.setAttribute('aria-label','Nombre de la tarea');ti.style.marginTop='12px';
-  ti.onchange=()=>{const v=ti.value.trim();if(v){t.title=v;persist(t)}};
+  const ti=el('textarea','stx');ti.rows=1;ti.value=t.title;ti.id='ed-t-'+t.id;ti.setAttribute('aria-label','Nombre de la tarea');ti.style.marginTop='8px';
+  ti.onchange=()=>{const v=ti.value.trim();if(v){t.title=v;persist(t)}};const tl=el('label','meta','Nombre de la tarea');tl.htmlFor=ti.id;tl.style.display='block';tl.style.marginTop='8px';
   const ul=el('ul','steps');
   t.steps.forEach((s,i)=>{
     const li=el('li',(s.done?'done ':'')+'ed');
@@ -1016,9 +1028,9 @@ function editor(t){
     const sp=el('span');li.append(inp,sp,up,dn,x);ul.append(li);
   });
   const r=el('div','acts');
-  r.append(btn('Añadir paso','',()=>{const s={id:nid(),text:'Nuevo paso',done:false};t.steps.push(s);persist(t);render();setTimeout(()=>{const e=document.getElementById('ed-'+s.id);if(e){e.focus();e.select()}},0)}));
+  r.append(btn(t.steps.length?'Añadir paso':'Escribir los pasos yo','',()=>{const s={id:nid(),text:'Nuevo paso',done:false};t.steps.push(s);persist(t);render();setTimeout(()=>{const e=document.getElementById('ed-'+s.id);if(e){e.focus();e.select()}},0)}));
   r.append(btn(t.steps.length?'Volver a dividir con IA':'Dividir con IA','ghost',()=>splitTask(t.id)));
-  w.append(ti,ul,r);
+  const sl=el('p','meta',t.steps.length?'Pasos':'Aún no tiene pasos. Divídela con IA o escríbelos tú.');sl.style.margin='14px 0 4px';w.append(tl,ti,sl,ul,r);
   const grow=e=>{e.style.height='auto';e.style.height=(e.scrollHeight+3)+'px'};
   w.querySelectorAll('textarea.stx').forEach(e=>{e.addEventListener('input',()=>grow(e));e.addEventListener('keydown',k=>{if(k.key==='Enter'){k.preventDefault();e.blur()}});requestAnimationFrame(()=>grow(e))});
   return w;
@@ -1038,7 +1050,7 @@ async function splitTask(id){
   catch(e){ms().forEach(x=>setErr(x,e))}
 }
 function newTask(title,steps){const t={id:nid(),title:title.slice(0,200),steps:steps||[],today:false,done:false,created:now(),updated:now()};createdHere.add(t.id);tasks.push(t);persist(t);return t}
-$('#t-add').onclick=()=>{const v=$('#t-new').value.trim();if(!v){flash('Escribe primero lo que tienes en la cabeza.');$('#t-new').focus();return}newTask(v);$('#t-new').value='';flash('Guardada. Cuando quieras, divídela o elígela para hoy.');render()};
+$('#t-add').onclick=()=>{const v=$('#t-new').value.trim();if(!v){flash('Escribe primero lo que tienes en la cabeza.');$('#t-new').focus();return}newTask(v);$('#t-new').value='';flash('Anotada. Cuando quieras, divídela.');render()};
 $('#t-split').onclick=async()=>{
   const v=$('#t-new').value.trim(),b=$('#t-split');if(!v){flash('Escribe primero qué tienes que hacer.');$('#t-new').focus();return}
   b.disabled=true;b.textContent='Dividiendo…';flash('');
@@ -1092,11 +1104,11 @@ function tick(){if(now()>=fx.end){clearInterval(fx.timer);fx.timer=null;$('#fx-m
 function renderHoy(today){
   const box=$('#hoy-tasks');box.replaceChildren();
   if(!today.length){
-    if(tasks.some(t=>!t.done)){const b=el('button','go'),dv=el('div'),i=el('i');i.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h10M5 18h6"/></svg>';dv.append(el('b','','Elige tus tareas de hoy'),el('span','','Tienes tareas anotadas. Elige como mucho 3.'));b.append(i,dv);b.onclick=()=>{setTab('tar','priorizar');go('tareas')};box.append(el('h3','sec','Tus tareas de hoy'),b)}
+    if(tasks.some(t=>!t.done)){const b=el('button','go'),dv=el('div'),i=el('i');i.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h10M5 18h6"/></svg>';dv.append(el('b','','Elige tus tareas de hoy'),el('span','','Como mucho 3.'));b.append(i,dv);b.onclick=()=>go('tareas');box.append(el('h3','sec','Tus tareas de hoy'),b)}
     return;
   }
   box.append(el('h3','sec','Tus tareas de hoy'));
-  today.forEach(t=>{const {n,d}=prog(t);const b=el('button','go'),dv=el('div'),i=el('i');i.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';dv.append(el('b','',t.title),el('span','',n?`${d} de ${n} pasos`:'Sin dividir todavía'));b.append(i,dv);b.onclick=()=>{if(n)openFx(t.id);else{setTab('tar','dividir');go('tareas')}};box.append(b)});
+  today.forEach(t=>{const {n,d}=prog(t);const b=el('button','go'),dv=el('div'),i=el('i');i.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';dv.append(el('b','',t.title),el('span','',n?`${d} de ${n} pasos`:'Sin dividir todavía'));b.append(i,dv);b.onclick=()=>{if(n)openFx(t.id);else{editing=t.id;render();go('tareas')}};box.append(b)});
 }
 
 /* invitada: crear cuenta, salir */
@@ -1126,7 +1138,7 @@ $$('.imp-si').forEach(b=>b.onclick=async()=>{
 renderImport();
 
 /* ayudas de IA que quedan hoy */
-function refreshUso(){if(!window.atipicaUso)return;const L=window.ATIPICA_LIMITE||20;window.atipicaUso().then(u=>{if(typeof u==='number')$('#hoy-ia').textContent=`Te quedan ${Math.max(0,L-u)} de ${L} ayudas de IA hoy`+(window.ATIPICA_INVITADA?' como invitada.':'.')}).catch(()=>{})}
+function refreshUso(){if(!window.atipicaUso)return;const L=window.ATIPICA_LIMITE||20;window.atipicaUso().then(u=>{if(typeof u==='number'){const q=Math.max(0,L-u);$('#hoy-ia').hidden=q>5;$('#hoy-ia').textContent=`Te quedan ${q} de ${L} ayudas de IA hoy`+(window.ATIPICA_INVITADA?' como invitada.':'.')}}).catch(()=>{})}
 addEventListener('hashchange',()=>{if((location.hash.slice(1)||'hoy')==='hoy')refreshUso()});
 refreshUso();
 
@@ -1256,7 +1268,7 @@ let cDel=null;
 function renderCiclo(){
   const S=stats(),t=today(),f=phaseOf(t,S),irr=irregular();
   const now=$('#c-now');now.replaceChildren();
-  if(!f){now.append(el('p','day','Empezamos cuando quieras'),el('p','meta','Pulsa «Me ha venido hoy» el primer día de tu próxima regla, o añade fechas pasadas en «Historial y fechas». Con dos o tres reglas, la app ya calcula tu ciclo.'))}
+  now.classList.toggle('vacio',!f);if(!f){now.append(el('p','txt','Marca el primer día de tu regla. Con 2 o 3, Atípica calcula tu ciclo.'))}
   else{
     now.append(el('p','day',`Día ${f.day} de tu ciclo`));
     if(f.ph){
@@ -1271,7 +1283,7 @@ function renderCiclo(){
              :btn('Me ha venido hoy','pri',()=>{CY.put({id:'r-'+t,start:t,end:null});cmsg('Anotado. Hoy es el día 1.')}));
   const sd=(CY.get('s-'+t)||{}).s||[];
   $$('#c-sint .ico,#c-bien .ico').forEach(b=>b.setAttribute('aria-pressed',sd.includes(b.dataset.s)));
-  const I=INFO[f&&f.ph?f.ph:'gen'],info=$('#c-info');info.replaceChildren(el('h4','',I[0]),el('p','txt',I[1]));
+  const I=INFO[f&&f.ph?f.ph:'gen'],info=$('#c-info');$('#c-info-s').textContent='Saber más: '+I[0].charAt(0).toLowerCase()+I[0].slice(1);info.replaceChildren(el('p','txt',I[1]));
   const src=el('p','meta','Información general basada en estudios; cada mujer es distinta. Fuentes:');
   I[2].forEach(([n,u])=>{const a=el('a','',n);a.href=u;a.target='_blank';a.rel='noopener';src.append(a)});info.append(src);
   renderPat(S);renderHist(S);
@@ -1473,7 +1485,7 @@ $('#rg-e-go').onclick=()=>{
 /* No tengo energía */
 function drawEnergia(){
   const box=$('#rg-n-out');box.replaceChildren();
-  box.append(card('Hoy, solo lo imprescindible','Comer algo, beber agua y lo que de verdad no puede esperar. El resto puede esperar a mañana.'),
+  box.append(card('Antes de nada','¿Has comido, bebido agua, ido al baño, descansado? A veces el bajón es eso.'),card('Hoy, solo lo imprescindible','Comer algo, beber agua y lo que de verdad no puede esperar. El resto puede esperar a mañana.'),
              card('Descansar cuenta','Tumbarte un rato con poca luz y sin pantalla ya es descansar, aunque no duermas.'));
   guiaCard(box);
 }
@@ -1503,7 +1515,7 @@ function oneThing(box,title,step){
   const d=el('article','res');d.append(el('h4','',step?'Céntrate solo en esto':'Esto primero'),el('p','txt',title));
   if(step)d.append(el('p','small','Primer paso: '+step));
   const a=el('div','acts'),m=el('div','msg');m.setAttribute('role','status');
-  a.append(btn('Guardar como tarea para hoy','pri',()=>{const t=paraHoy(title);if(step&&!t.steps.length){t.steps=[{id:nid(),text:step.slice(0,200),done:false}];persist(t);render()}m.textContent='Guardada en Organizarme. Lo demás puede quedarse aquí fuera.';a.replaceChildren(btn('Ir a Organizarme','',()=>{setTab('tar','hacer');go('tareas')}))}));
+  a.append(btn('Guardar como tarea para hoy','pri',()=>{const t=paraHoy(title);if(step&&!t.steps.length){t.steps=[{id:nid(),text:step.slice(0,200),done:false}];persist(t);render()}m.textContent='Guardada en Organizarme. Lo demás puede quedarse aquí fuera.';a.replaceChildren(btn('Ir a Organizarme','',()=>go('tareas')))}));
   d.append(a,m);box.append(d);
 }
 $('#rg-c-go').onclick=()=>{
@@ -1536,7 +1548,7 @@ const DEST_H={
   comunicar_decir:['Expresarme','Te ayudo a escribir lo que quieres decir.',()=>{setTab('msg','decir');go('mensajes')}],
   comunicar_entender:['Expresarme','Te ayudo a entender un mensaje que te han mandado.',()=>{setTab('msg','entender');go('mensajes')}],
   comunicar_preparar:['Expresarme','Tienes guiones para preparar conversaciones difíciles.',()=>{setTab('msg','guiones');go('mensajes')}],
-  desbloquear:['Organizarme','Lo anotamos y lo dividimos en pasos pequeños.',(r)=>{setTab('tar','capturar');go('tareas');if(r?.tarea){const f=$('#t-new');f.value=String(r.tarea).slice(0,200);f.dispatchEvent(new Event('input',{bubbles:true}))}}],
+  desbloquear:['Organizarme','Lo anotamos y lo dividimos en pasos pequeños.',(r)=>{go('tareas');if(r?.tarea){const f=$('#t-new');f.value=String(r.tarea).slice(0,200);f.dispatchEvent(new Event('input',{bubbles:true}))}}],
   regular_estimulo:['Regularme','Hay demasiado estímulo.',()=>{go('regular');rgShow('estimulo')}],
   regular_energia:['Regularme','No tengo energía.',()=>{go('regular');rgShow('energia')}],
   regular_cabeza:['Regularme','Tengo la cabeza llena.',(r,txt)=>{go('regular');rgShow('cabeza');const f=$('#rg-c-txt');if(!f.value.trim())f.value=txt}],
