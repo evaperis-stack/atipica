@@ -193,8 +193,8 @@ button{cursor:pointer}
 .bar{background:var(--berry);color:#fdf5ea;padding:8px 0 16px}
 .bar h2{font-size:30px}.bar p{margin:6px 0 0;color:#dccbbd;font-size:15px}
 .seg{display:flex;gap:6px;background:var(--lila);border-radius:99px;padding:5px;margin:18px 0}
-.seg button{flex:1;border:0;background:none;border-radius:99px;min-height:44px;font-weight:700;font-size:15px;color:var(--mut);padding:0 4px}
-.seg[data-group=tar] button{font-size:14px}
+.seg button{flex:1 1 0;min-width:0;white-space:nowrap;border:0;background:none;border-radius:99px;min-height:44px;font-weight:700;font-size:15px;color:var(--mut);padding:0 4px}
+.seg[data-group=tar] button,.seg[data-group=msg] button{font-size:14px}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 .panel{display:none}.panel.on{display:block}
 label.q{display:block;font-weight:700;margin:20px 0 8px}
