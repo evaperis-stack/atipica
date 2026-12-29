@@ -238,20 +238,20 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
     <div class="seg" role="tablist" data-group="msg">
       <button data-tab="decir" role="tab">Decir</button>
       <button data-tab="entender" role="tab">Entender</button>
-      <button data-tab="guiones" role="tab">Guiones</button>
+      <button data-tab="guiones" role="tab">Frases listas</button>
     </div>
 
     <div class="panel" id="p-decir" data-group="msg">
       <button class="nuevo-top" data-reset="d" hidden>↺ Empezar de nuevo</button>
-      <label class="q" for="d-texto">Escríbelo a tu manera</label>
+      <label class="q num" data-n="1" for="d-texto">Escríbelo a tu manera</label>
       <div class="field">
         <textarea id="d-texto" placeholder="Ej.: El jueves no me puedo quedar más tarde."></textarea>
         <button class="mic" data-for="d-texto" hidden aria-label="Dictar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       </div>
       <p class="partial" id="d-texto-p"></p>
-      <label class="q">¿A quién?</label>
+      <label class="q num" data-n="2">¿A quién?</label>
       <div class="chips" id="d-dest"></div>
-      <details class="bk afinar"><summary>Afinar <small>(opcional)</small></summary>
+      <details class="bk afinar"><summary><span class="nb">3</span>Afinar <small>(opcional)</small></summary>
       <label class="q" for="d-rel">Algo más sobre esa persona</label>
       <input type="text" id="d-rel" placeholder="Ej.: es muy seria, nos conocemos poco">
       <label class="q">¿Por dónde?</label>
@@ -270,15 +270,15 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
 
     <div class="panel" id="p-entender" data-group="msg">
       <button class="nuevo-top" data-reset="e" hidden>↺ Empezar de nuevo</button>
-      <label class="q" for="e-texto">Pega el mensaje que has recibido</label>
+      <label class="q num" data-n="1" for="e-texto">Pega el mensaje que has recibido</label>
       <div class="field">
         <textarea id="e-texto" placeholder="Ej.: «Vale, como quieras.»"></textarea>
         <button class="mic" data-for="e-texto" hidden aria-label="Dictar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       </div>
       <p class="partial" id="e-texto-p"></p>
-      <label class="q">¿Quién te lo envía?</label>
+      <label class="q num" data-n="2">¿Quién te lo envía?</label>
       <div class="chips" id="e-dest"></div>
-      <label class="q" for="e-ctx">¿Qué había pasado antes? <small>(opcional)</small></label>
+      <label class="q num" data-n="3" for="e-ctx">¿Qué pasó antes? <small>(opcional)</small></label>
       <textarea id="e-ctx" style="min-height:90px;padding-inline-end:14px" placeholder="Ej.: le había dicho que no iba a ir a la cena"></textarea>
       <button class="main" id="e-go">¿Qué querrá decir?</button>
       <p class="priv">Son posibles lecturas, no certezas.</p>
@@ -309,7 +309,7 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
 h3.sec{font-size:20px;margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 h3.sec small{font:400 14px Inter,sans-serif;color:var(--mut)}
 .flow{list-style:none;display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:0;margin:4px 0 16px;counter-reset:none}
-.flow li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--mut);position:relative}
+.flow li{flex:0 0 25%;width:25%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--mut);position:relative}
 .flow li+li::before{content:"";position:absolute;top:15px;right:calc(50% + 18px);width:calc(100% - 36px);height:1.5px;background:var(--line)}
 .flow b{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:14px}
 .addrow{display:flex;gap:8px;align-items:stretch}.addrow .field{flex:1;margin:0}
@@ -344,7 +344,12 @@ details.bk{margin:22px 0;font-size:15px;border-top:1.5px solid var(--line);paddi
 .rg-val{font-weight:600;color:var(--coral);margin:4px 0 2px}
 .rg-fin{color:var(--mut);font-size:15px;text-align:center;margin:22px 0 4px}
 .rg-ul{margin:4px 0 8px;padding-left:20px;line-height:1.5}.rg-ul li{margin:6px 0}
-.afinar{margin-top:8px}.afinar summary small{color:var(--mut);font-weight:400;margin-left:6px}
+.afinar{margin-top:8px}
+.q.num{display:flex;align-items:center;gap:10px}
+.q.num::before,.afinar .nb{content:attr(data-n);flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--ink)}
+.afinar .nb{margin-right:10px}
+details.bk.afinar{border-top:0;padding-top:0}
+button.chip.mas-d{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px dashed var(--line);background:var(--card);font-size:15px;color:inherit;font-family:inherit}label.chip[hidden]{display:none}.afinar summary small{color:var(--mut);font-weight:400;margin-left:6px}
 details.bk summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .confirm{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--lila);font-size:15px}
 .focus{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom))}
@@ -778,6 +783,8 @@ const GUIONES=[
 
 const chips=(box,name,items,type)=>{$(box).innerHTML=items.map((t,i)=>`<label class="chip"><input type="${type}" name="${name}" id="${name}-${i}" value="${t}"><span>${t}</span></label>`).join('')};
 chips('#d-dest','dd',DEST,'radio');chips('#d-canal','dc',CANAL,'radio');chips('#d-preoc','dp',PREOC,'checkbox');chips('#e-dest','ed',DEST,'radio');
+['#d-dest','#e-dest'].forEach(sel=>{const ls=[...$(sel).querySelectorAll('label.chip')];ls.slice(5).forEach(l=>l.hidden=true);
+  const m=el('button','chip mas-d','Otra…');m.type='button';m.onclick=()=>{ls.slice(5).forEach(l=>l.hidden=false);m.remove();ls[5].querySelector('input').focus()};$(sel).append(m)});
 $('#g-list').innerHTML=GUIONES.map((g,i)=>`<button data-g="${i}"><b>${g[0]}</b><span>${g[1]}</span></button>`).join('');
 
 /* navegación */
@@ -1102,7 +1109,7 @@ function tick(){if(now()>=fx.end){clearInterval(fx.timer);fx.timer=null;$('#fx-m
 
 /* hoy */
 function renderHoy(today){
-  const box=$('#hoy-tasks');box.replaceChildren();
+  const box=$('#hoy-tasks');box.replaceChildren();return;
   if(!today.length){
     if(tasks.some(t=>!t.done)){const b=el('button','go'),dv=el('div'),i=el('i');i.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h10M5 18h6"/></svg>';dv.append(el('b','','Elige tus tareas de hoy'),el('span','','Como mucho 3.'));b.append(i,dv);b.onclick=()=>go('tareas');box.append(el('h3','sec','Tus tareas de hoy'),b)}
     return;
@@ -1547,7 +1554,7 @@ $('#rg-c-yo').onclick=()=>{
 const DEST_H={
   comunicar_decir:['Expresarme','Te ayudo a escribir lo que quieres decir.',()=>{setTab('msg','decir');go('mensajes')}],
   comunicar_entender:['Expresarme','Te ayudo a entender un mensaje que te han mandado.',()=>{setTab('msg','entender');go('mensajes')}],
-  comunicar_preparar:['Expresarme','Tienes guiones para preparar conversaciones difíciles.',()=>{setTab('msg','guiones');go('mensajes')}],
+  comunicar_preparar:['Expresarme','Tienes frases listas para conversaciones difíciles.',()=>{setTab('msg','guiones');go('mensajes')}],
   desbloquear:['Organizarme','Lo anotamos y lo dividimos en pasos pequeños.',(r)=>{go('tareas');if(r?.tarea){const f=$('#t-new');f.value=String(r.tarea).slice(0,200);f.dispatchEvent(new Event('input',{bubbles:true}))}}],
   regular_estimulo:['Regularme','Hay demasiado estímulo.',()=>{go('regular');rgShow('estimulo')}],
   regular_energia:['Regularme','No tengo energía.',()=>{go('regular');rgShow('energia')}],
