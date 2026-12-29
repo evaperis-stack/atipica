@@ -255,7 +255,7 @@ textarea{min-height:120px;resize:vertical;padding-inline-end:58px}
       <p class="partial" id="d-texto-p"></p>
       <label class="q num" data-n="2">¿A quién?</label>
       <div class="chips" id="d-dest"></div>
-      <details class="bk afinar"><summary><span class="nb">3</span>Afinar <small>(opcional)</small></summary>
+      <details class="bk afinar"><summary><span class="nb">3</span><span class="af-t"><span>Afinar <small>(opcional)</small></span><em>Por dónde lo envías, qué te preocupa…</em></span><i class="af-c" aria-hidden="true">+</i></summary>
       <label class="q" for="d-rel">Algo más sobre esa persona</label>
       <input type="text" id="d-rel" placeholder="Ej.: es muy seria, nos conocemos poco">
       <label class="q">¿Por dónde?</label>
@@ -356,6 +356,12 @@ details.bk{margin:22px 0;font-size:15px;border-top:1.5px solid var(--line);paddi
 .q.num::before,.afinar .nb{content:attr(data-n);flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--ink)}
 .afinar .nb{margin-right:10px}
 details.bk.afinar{border-top:0;padding-top:0}
+.afinar summary{list-style:none;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.afinar summary::-webkit-details-marker{display:none}
+.afinar .af-t{flex:1;display:flex;flex-direction:column}.afinar .af-t em{font-style:normal;font-weight:400;font-size:14px;color:var(--mut);margin-top:2px}
+.afinar .af-c{flex:none;width:32px;height:32px;border-radius:50%;background:var(--lila);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;font-weight:600;transition:transform .2s}
+.afinar[open] .af-c{transform:rotate(45deg)}
+.afinar[open] summary{margin-bottom:6px}
 button.chip.mas-d{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px dashed var(--line);background:var(--card);font-size:15px;color:inherit;font-family:inherit}label.chip[hidden]{display:none}.afinar summary small{color:var(--mut);font-weight:400;margin-left:6px}
 details.bk summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .confirm{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--lila);font-size:15px}
