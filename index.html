@@ -91,13 +91,17 @@ button{cursor:pointer}
 .brand svg{width:26px;height:26px}
 .tb{display:flex;gap:8px}
 .tb button{width:44px;height:44px;border-radius:10px;border:0;background:#fdf5ea1a;color:#fdf5ea;display:grid;place-items:center}
+.tb .bt-l{display:none}
+:root.calm .tb #batt-top{width:auto;padding:0 14px;gap:8px;display:flex;align-items:center;background:var(--coral);color:#1a0f09;font:700 16px Inter,sans-serif}
+:root.calm .tb .bt-l{display:inline}
 .tb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <header class="top"><div class="wrap">
   <a class="brand" href="#hoy" aria-label="Atípica, ir a Inicio"><svg viewBox="30 30 140 140" aria-hidden="true"><circle cx="70" cy="72" r="27" fill="#fdf5ea"/><circle cx="70" cy="132" r="27" fill="#fdf5ea"/><circle cx="130" cy="132" r="27" fill="#fdf5ea"/><g transform="rotate(-13 130 70)"><rect x="104" y="44" width="52" height="52" rx="10" fill="#f38a33"/><path d="M118 84 L130 57 L142 84 M123 76 H137" fill="none" stroke="#2a1a12" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span class="wm" aria-hidden="true">At<span class="ii">ı<b></b></span>pica</span></a>
   <div class="tb">
-    <button id="batt-top" aria-label="Batería baja"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M6 10v4"/></svg></button>
-    <button id="prof-btn" aria-label="Perfil y ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+    <button id="tema-top" aria-label="Cambiar a modo oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="tema-ico" d=""/></svg></button>
+    <button id="batt-top" aria-label="Activar batería baja" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M6 10v4"/></svg><span class="bt-l">Salir</span></button>
+    <button id="prof-btn" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.4 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.3 2.4-2.4a1.7 1.7 0 0 0 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
 </div></header>
 <style>
@@ -150,6 +154,7 @@ button{cursor:pointer}
 :root.calm *,:root.calm *::before,:root.calm *::after{animation:none!important;transition:none!important}
 .calm-t{font-size:36px}.calm-s{color:var(--mut);margin:8px 0 0}
 #calm-msgs,#calm-task{display:grid;gap:10px}
+#calm-msgs h4,#calm-task h4{color:var(--mut)!important}
 .batt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--lila);border:0;border-radius:10px;padding:14px 16px;min-height:60px;margin:22px 0 12px}
 .batt svg{width:30px;height:30px;flex:none;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round}
 .batt b{display:block}.batt span{font-size:14px;color:var(--mut)}
@@ -158,9 +163,9 @@ button{cursor:pointer}
 <div id="calm"><div class="wrap">
   <h2 class="calm-t">Batería baja</h2>
   <p class="calm-s">Hoy, solo lo mínimo. Si puedes, baja el brillo y silencia las notificaciones.</p>
+  <button class="btn" id="calm-off" style="width:100%;margin-top:16px">Salir del modo batería baja</button>
   <h3 class="sec">Solo esto</h3><div id="calm-task"></div>
   <h3 class="sec">Si necesitas cancelar o pedir tiempo</h3><div id="calm-msgs"></div>
-  <button class="btn" id="calm-off" style="width:100%;margin-top:24px">Salir del modo batería baja</button>
 </div></div>
   <div class="wrap norm">
     <div class="res" id="hoy-imp" style="margin-top:18px"><h4>Tus tareas de invitada</h4><p class="txt imp-t"></p><div class="acts"><button class="btn pri imp-si">Pasarlas a mi cuenta</button><button class="btn ghost" id="imp-no">Ahora no</button></div><div class="msg imp-m" role="status"></div></div>
@@ -583,7 +588,7 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
 <section class="view" id="v-estadisticas">
   <div class="bar"><div class="wrap"><h2>Estadísticas</h2><p>Panel privado de la creadora.</p></div></div>
   <div class="wrap">
-    <div class="row" style="margin:18px 0 6px"><a class="btn" href="#perfil">← Perfil</a><button class="btn" id="st-ref">Actualizar</button></div>
+    <div class="row" style="margin:18px 0 6px"><a class="btn" href="#perfil">← Ajustes</a><button class="btn" id="st-ref">Actualizar</button></div>
     <div id="st-body"></div>
   </div>
 </section>
@@ -605,7 +610,7 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
 .st-e{display:grid;grid-template-columns:2.6em 1fr;gap:2px 8px;margin:8px 0;font-size:14px}.st-e small{grid-column:2;color:var(--mut);font-size:12px}
 </style>
 <section class="view" id="v-perfil">
-  <div class="bar"><div class="wrap"><h2>Perfil</h2><p>Tu cuenta, tus datos y ayuda.</p></div></div>
+  <div class="bar"><div class="wrap"><h2>Ajustes</h2><p>Tu cuenta, tus datos y ayuda.</p></div></div>
   <div class="wrap">
     <h3 class="sec">Tu cuenta</h3>
     <div class="res" id="acc-cuenta"><p class="txt">Has entrado como <b id="acc-mail"></b></p><div class="acts"><button class="btn ghost" id="acc-out">Cerrar sesión</button></div></div>
@@ -1439,9 +1444,10 @@ function renderHoyCiclo(S,f,op){
 }
 
 /* batería baja */
+function battLab(){const on=document.documentElement.classList.contains('calm'),b=$('#batt-top');if(!b)return;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Salir del modo batería baja':'Activar batería baja')}
 const BK='atipica.bateria';
 const calmOn=()=>{try{return localStorage.getItem(BK)===today()}catch{return false}};
-function setCalm(on){try{on?localStorage.setItem(BK,today()):localStorage.removeItem(BK)}catch{}document.documentElement.classList.toggle('calm',on);if(on){logEv('bateria');go('hoy')}renderCalm();scrollTo(0,0)}
+function setCalm(on){try{on?localStorage.setItem(BK,today()):localStorage.removeItem(BK)}catch{}document.documentElement.classList.toggle('calm',on);battLab();if(on){logEv('bateria');go('hoy')}renderCalm();scrollTo(0,0)}
 function renderCalm(){
   const box=$('#calm-task');if(!box)return;box.replaceChildren();
   const act=tasks.filter(t=>!t.done),t=act.find(x=>x.today)||act[0];
@@ -1449,8 +1455,8 @@ function renderCalm(){
   else{const s=t.steps.find(x=>!x.done),c=el('article','res'),a=el('div','acts');c.append(el('h4','',t.title),el('p','txt',s?s.text:'Sin pasos: con empezar ya vale.'));a.append(btn(s?'Empezar':'Ver tarea','pri',()=>s?openFx(t.id):go('tareas')));c.append(a);box.append(c)}
   const m=$('#calm-msgs');if(!m.children.length)m.append(card('Cancelar','Hoy no tengo energía y no voy a poder [ir / hacerlo]. Te escribo cuando pueda.',true),card('Pedir tiempo','Necesito un poco más de tiempo para esto. ¿Te va bien si te respondo [mañana]?',true));
 }
-$('#batt-top').onclick=()=>setCalm(true);$('#calm-off').onclick=()=>setCalm(false);
-document.documentElement.classList.toggle('calm',calmOn());
+$('#batt-top').onclick=()=>setCalm(!document.documentElement.classList.contains('calm'));$('#calm-off').onclick=()=>setCalm(false);
+document.documentElement.classList.toggle('calm',calmOn());battLab();
 renderCalm();renderCiclo();
 
 
@@ -1685,11 +1691,15 @@ $('#h-go').onclick=()=>{
   let cur='auto';try{cur=localStorage.getItem('atipica.tema')||'auto'}catch{}
   const box=$('#tema');
   box.innerHTML=OPC.map(([v,l])=>`<label class="chip"><input type="radio" name="tema" value="${v}"${v===cur?' checked':''}><span>${l}</span></label>`).join('');
-  box.querySelectorAll('input').forEach(i=>i.onchange=()=>{
-    const v=i.value,r=document.documentElement;
-    if(v==='auto')delete r.dataset.theme;else r.dataset.theme=v;
+  const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:false};
+  const oscuro=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':mq.matches};
+  const ico=()=>{const d=oscuro();$('#tema-ico').setAttribute('d',d?'M12 3v2M12 19v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M3 12h2M19 12h2M4.6 19.4L6 18M18 6l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z':'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z');$('#tema-top').setAttribute('aria-label',d?'Cambiar a modo claro':'Cambiar a modo oscuro')};
+  const poner=v=>{const r=document.documentElement;if(v==='auto')delete r.dataset.theme;else r.dataset.theme=v;
     try{v==='auto'?localStorage.removeItem('atipica.tema'):localStorage.setItem('atipica.tema',v)}catch{}
-  });
+    box.querySelectorAll('input').forEach(i=>i.checked=i.value===v);ico()};
+  box.querySelectorAll('input').forEach(i=>i.onchange=()=>poner(i.value));
+  $('#tema-top').onclick=()=>poner(oscuro()?'light':'dark');
+  mq.addEventListener&&mq.addEventListener('change',ico);ico();
 })();
 
 /* Panel privado de la creadora: solo aparece si Supabase confirma que eres creadora */
@@ -1739,7 +1749,7 @@ $('#h-go').onclick=()=>{
     {const w=el('article','res');const n=ER?.total7??null;w.append(el('h4','',n==null?'Errores · no disponible':`Errores · últimos 7 días: ${n}`));
       if(n==null)w.append(el('p','meta','Para verlos, falta ejecutar en Supabase el archivo 05-registro-errores.'));
       else if(!n)w.append(el('p','txt','Ningún error registrado. 🎉'));
-      else{const O={ia:'IA',app:'App',guardar:'Guardar'},H2={hoy:'Inicio',mensajes:'Expresarme',tareas:'Organizarme',regular:'Regularme',ciclo:'Conocerme',perfil:'Perfil',estadisticas:'Panel'};
+      else{const O={ia:'IA',app:'App',guardar:'Guardar'},H2={hoy:'Inicio',mensajes:'Expresarme',tareas:'Organizarme',regular:'Regularme',ciclo:'Conocerme',perfil:'Ajustes',estadisticas:'Panel'};
         (ER.grupos||[]).forEach(g=>{const r=el('div','st-e');r.append(el('b','',`${g.n}×`),el('span','',`${O[g.origen]||g.origen} · ${H2[g.herramienta]||g.herramienta||'—'} · ${g.tipo}`),el('small','',`último: ${new Date(g.ultimo).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`));w.append(r)});
         w.append(el('p','meta','No se guarda ningún texto ni quién era: solo el tipo de error. Si ves muchos del mismo, mándamelo y lo miramos.'))}
       box.append(w)}
