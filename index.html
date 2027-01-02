@@ -171,7 +171,7 @@ button{cursor:pointer}
     <div class="res" id="hoy-imp" style="margin-top:18px"><h4>Tus tareas de invitada</h4><p class="txt imp-t"></p><div class="acts"><button class="btn pri imp-si">Pasarlas a mi cuenta</button><button class="btn ghost" id="imp-no">Ahora no</button></div><div class="msg imp-m" role="status"></div></div>
     <article class="res apn" id="apoyo-aviso" hidden>
       <h4>Llevas un tiempo usando Atípica</h4>
-      <p class="txt">Si te está ayudando y puedes, me ayudarías mucho a mantenerla. Solo te lo diré esta vez. 🧡</p>
+      <p class="txt">Si te está ayudando y puedes, me ayudarías mucho a mantenerla. 🧡</p>
       <div class="acts"><button class="btn pri" id="apn-si">Apoyar Atípica</button><button class="btn" id="apn-no">Ahora no</button></div>
     </article>
     <div class="tools">
@@ -194,7 +194,7 @@ button{cursor:pointer}
     <p class="meta" id="hoy-ia" style="margin:0 0 12px"></p>
     <div id="hoy-ciclo"></div>
     <div id="hoy-tasks"></div>
-    <a href="#perfil" id="hoy-apoya" class="apf"><span class="apf-i" aria-hidden="true">🧡</span><span class="apf-t"><b>¿Te ayuda Atípica?</b><span>Ayúdame a mantenerla</span></span><span class="apf-c" aria-hidden="true">›</span></a>
+    <a href="https://buymeacoffee.com/atipicaapp?l=es" target="_blank" rel="noopener" id="hoy-apoya" class="apf"><span class="apf-i" aria-hidden="true">🧡</span><span class="apf-t"><b>¿Te ayuda Atípica?</b><span>Ayúdame a mantenerla</span></span><span class="apf-c" aria-hidden="true">›</span></a>
   </div>
 </section>
 
@@ -651,18 +651,7 @@ Tu guía sensorial se guarda en tu cuenta, protegida igual que el ciclo. Cuando 
 <b>iPhone (Safari):</b> abre la web, pulsa Compartir y elige «Añadir a pantalla de inicio».</p>
     </details>
     </div>
-    <section class="eva" id="apoya" aria-labelledby="apoya-t">
-      <div class="eva-h"><span class="eva-av" aria-hidden="true">E</span><div><h3 id="apoya-t">Hola, soy Eva</h3><p class="eva-s">Creadora de Atípica</p></div></div>
-      <p class="eva-q">«A los 40 descubrí que no estaba rota: simplemente era neurodivergente.»</p>
-      <details class="eva-d"><summary>Leer más</summary>
-        <p>Durante muchos años pensé que había algo en mí que no encajaba, hasta que lo entendí.</p>
-        <p>He creado Atípica para hacer un poco más fáciles esas cosas del día a día que a veces se nos complican: expresarnos, organizarnos, regularnos y conocernos mejor.</p>
-        <p>Ojalá te ayude tanto como me habría ayudado a mí encontrar algo así hace unos años.</p>
-        <p>Atípica es gratis y sin anuncios. Si te resulta útil y puedes, ayúdame a mantenerla y a que llegue a más mujeres neurodivergentes. ❤️</p>
-      </details>
-      <a class="btn pri" href="https://buymeacoffee.com/atipicaapp?l=es" target="_blank" rel="noopener">Apoya Atípica</a>
-      <p class="meta" style="margin:8px 0 0">Se abre Buy Me a Coffee, en español y en euros.</p>
-    </section>
+    <a class="apf" id="apoya" href="https://buymeacoffee.com/atipicaapp?l=es" target="_blank" rel="noopener"><span class="apf-t"><b>Apoyar Atípica</b><span>Gratis y sin anuncios. Se abre Buy Me a Coffee.</span></span><span class="apf-c" aria-hidden="true">›</span></a>
     
 
   </div>
@@ -852,7 +841,7 @@ $('#d-frases').onclick=()=>{subPush('fl');setTab('msg','guiones');scrollTo(0,0)}
 $$('#g-list button').forEach(b=>b.onclick=()=>{const t=$('#d-texto');t.value=GUIONES[+b.dataset.g][2];t.dispatchEvent(new Event('input',{bubbles:true}));setSub('decir');scrollTo(0,0);t.focus()});
 setSub('decir');setTab('cic','registro');route();
 $('#prof-btn').onclick=()=>go('perfil');
-$('#hoy-apoya').onclick=e=>{e.preventDefault();go('perfil');setTimeout(()=>{const a=document.getElementById('apoya');if(a)a.scrollIntoView({block:'start'})},60)};
+
 
 /* IA */
 const sp=window.claude?.use?window.claude.use('sample'):Promise.resolve(null);
@@ -1770,7 +1759,7 @@ function apoyoCheck(){try{
 }catch{}}
 const apoyoVisto=()=>{try{localStorage.setItem('atipica.apoyo.visto','1')}catch{}$('#apoyo-aviso').hidden=true};
 $('#apn-no').onclick=apoyoVisto;
-$('#apn-si').onclick=()=>{apoyoVisto();go('perfil');setTimeout(()=>{const a=document.getElementById('apoya');if(a)a.scrollIntoView({block:'start'})},60)};
+$('#apn-si').onclick=()=>{apoyoVisto();window.open('https://buymeacoffee.com/atipicaapp?l=es','_blank','noopener')};
 apoyoCheck();
 
 /* «Otra cosa…» en ¿Qué te preocupa? */
