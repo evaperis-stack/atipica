@@ -1319,8 +1319,9 @@ const cmsg=t=>{$('#c-msg').textContent=t};
 
 /* ciclo: pintar */
 let cDel=null;
+let cDia=null;
 function renderCiclo(){
-  const S=stats(),t=today(),f=phaseOf(t,S),irr=irregular();
+  const S=stats(),t=today();cDia=t;const f=phaseOf(t,S),irr=irregular();
   const now=$('#c-now');now.replaceChildren();
   now.classList.toggle('vacio',!f);if(!f){now.append(el('p','txt','Marca el primer día de tu regla. Con 2 o 3, Atípica calcula tu ciclo.'))}
   else{
@@ -1448,6 +1449,9 @@ function renderCalm(){
 $('#batt-top').onclick=()=>setCalm(!document.documentElement.classList.contains('calm'));$('#calm-off').onclick=()=>setCalm(false);
 document.documentElement.classList.toggle('calm',calmOn());battLab();
 renderCalm();renderCiclo();
+/* si la app queda abierta y cambia el día, Conocerme pasa a mostrar el día nuevo */
+const nuevoDia=()=>{if(cDia&&today()!==cDia)renderCiclo()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)nuevoDia()});addEventListener('focus',nuevoDia);addEventListener('hashchange',nuevoDia);
 
 
 /* Mi guía sensorial: opcional; con cuenta se guarda en la cuenta (sin copia local); como invitada, solo en memoria */
