@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atípica</title>
-<script>try{window.ATIPICA_INVITADA=localStorage.getItem('atipica.modo')==='invitada'}catch{window.ATIPICA_INVITADA=false}if(window.ATIPICA_INVITADA)document.documentElement.classList.add('inv');try{const t=localStorage.getItem('atipica.tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<script>try{window.ATIPICA_INVITADA=localStorage.getItem('atipica.modo')==='invitada'}catch{window.ATIPICA_INVITADA=false}if(window.ATIPICA_INVITADA)document.documentElement.classList.add('inv');try{const t=localStorage.getItem('atipica.tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;const z={g:'1.15',mg:'1.3'}[localStorage.getItem('atipica.texto')];if(z)document.documentElement.style.zoom=z}catch{}</script>
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <meta name="theme-color" content="#2a1a12">
 <link rel="apple-touch-icon" href="/apple-touch-icon-a.png">
@@ -610,7 +610,7 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
 .st-e{display:grid;grid-template-columns:2.6em 1fr;gap:2px 8px;margin:8px 0;font-size:14px}.st-e small{grid-column:2;color:var(--mut);font-size:12px}
 </style>
 <section class="view" id="v-perfil">
-  <div class="bar"><div class="wrap"><h2>Ajustes</h2><p>Tu cuenta, tus datos y ayuda.</p></div></div>
+  <div class="bar"><div class="wrap"><h2>Ajustes</h2><p>Tu cuenta, el aspecto y tus datos.</p></div></div>
   <div class="wrap">
     <h3 class="sec">Tu cuenta</h3>
     <div class="res" id="acc-cuenta"><p class="txt">Has entrado como <b id="acc-mail"></b></p><div class="acts"><button class="btn ghost" id="acc-out">Cerrar sesión</button></div></div>
@@ -618,6 +618,10 @@ input[type=date]{font-size:16px;background:var(--card);border:1.5px solid var(--
 Con una cuenta gratuita tienes 20 ayudas de IA al día, tus datos se guardan protegidos y puedes registrar tu ciclo en Conocerme.</p><div class="acts"><button class="btn pri" id="inv-crear">Crear cuenta gratuita</button><button class="btn ghost" id="inv-salir">Salir del modo invitada</button></div><div class="confirm" id="inv-conf" hidden>Al salir se borrarán de este dispositivo las tareas que has creado como invitada. ¿Seguro?<div class="acts"><button class="btn pri" id="inv-si">Sí, salir</button><button class="btn" id="inv-no">Cancelar</button></div></div></div>
 <style>
 .eva{background:var(--card);border:1.5px solid var(--coral);border-radius:12px;padding:18px;margin:26px 0 6px}
+.pie{display:flex;flex-wrap:wrap;gap:6px 22px;margin:34px 0 10px;padding-top:16px;border-top:1.5px solid var(--line)}
+.pie summary,.pie>a{font-size:14px;font-weight:700;color:var(--mut);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;list-style:none}
+.pie summary::-webkit-details-marker{display:none}.pie details[open]{flex-basis:100%}.pie details[open] summary{color:light-dark(#a24f12,#f6a664)}
+.pie .txt{font-size:14px;margin:4px 0 8px;white-space:pre-line}
 .eva-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .eva-av{width:46px;height:46px;flex:none;border-radius:50%;background:var(--coral);color:#2a1a12;display:grid;place-items:center;font-family:Nunito,Archivo,sans-serif;font-weight:800;font-size:22px}
 .eva h3{font-size:18px;margin:0}.eva-s{margin:2px 0 0;font-size:14px;color:var(--mut)}
@@ -628,12 +632,7 @@ Con una cuenta gratuita tienes 20 ayudas de IA al día, tus datos se guardan pro
 </style>
     <a class="res" id="perf-stats" href="#estadisticas" hidden><h4>Panel de creadora</h4><p class="txt">Estadísticas de uso. Solo lo ves tú.</p></a>
     <h3 class="sec">Aspecto</h3>
-    <div class="res"><p class="txt" id="tema-l">Colores de la app</p><div class="chips" id="tema" role="radiogroup" aria-labelledby="tema-l"></div></div>
-    <h3 class="sec">Privacidad</h3>
-    <div class="res"><p class="txt">Tus datos son solo tuyos y la IA nunca ve tu ciclo.</p><details class="mas"><summary>Leer más</summary><p class="txt">Tus tareas, tu ciclo y tus síntomas se guardan en tu cuenta, en servidores en Europa, y solo puedes verlos tú.
-Cuando pides ayuda a la IA (en Expresarme, Organizarme, Regularme o «¿No sabes por dónde empezar?»), el texto que escribes se envía a Claude, de Anthropic, para preparar la respuesta. La app no lo guarda. Lo que escribes en «Tengo la cabeza llena» tampoco se guarda: solo lo que tú decidas convertir en tarea.
-Los datos de tu ciclo nunca se envían a la IA.
-Tu guía sensorial se guarda en tu cuenta, protegida igual que el ciclo. Cuando pides ayuda en Regularme, a la IA solo se envía la lista de lo que te afecta y te ayuda, nunca tus notas.</p></details></div>
+    <div class="res"><p class="txt" id="tema-l">Colores de la app</p><div class="chips" id="tema" role="radiogroup" aria-labelledby="tema-l"></div><p class="txt" id="texto-l" style="margin-top:16px">Tamaño del texto</p><div class="chips" id="texto" role="radiogroup" aria-labelledby="texto-l"></div></div>
     <h3 class="sec">Mis datos</h3>
     <div class="res" id="perf-imp" style="margin-bottom:12px"><h4>Tareas de invitada en este dispositivo</h4><p class="txt imp-t"></p><div class="acts"><button class="btn pri imp-si">Pasarlas a mi cuenta</button></div><div class="msg imp-m" role="status"></div></div>
     <div class="res">
@@ -644,14 +643,16 @@ Tu guía sensorial se guarda en tu cuenta, protegida igual que el ciclo. Cuando 
       <div class="acts"><button class="btn" id="t-impb">Recuperar desde la copia</button></div>
       <div class="msg" id="t-bkmsg" role="status"></div>
     </div>
-    <h3 class="sec" id="ayuda">Ayuda</h3>
-    <div class="res">
-      <details class="mas"><summary>Cómo instalar Atípica en el móvil</summary>
-      <p class="txt"><b>Android (Chrome):</b> abre la web, pulsa el menú ⋮ y elige «Instalar aplicación».
-<b>iPhone (Safari):</b> abre la web, pulsa Compartir y elige «Añadir a pantalla de inicio».</p>
-    </details>
+    <div class="pie">
+      <details><summary>Privacidad</summary><p class="txt"><b>Tus datos son solo tuyos y la IA nunca ve tu ciclo.</b>
+Tus tareas, tu ciclo y tus síntomas se guardan en tu cuenta, en servidores en Europa, y solo puedes verlos tú.
+Cuando pides ayuda a la IA (en Expresarme, Organizarme, Regularme o «¿No sabes por dónde empezar?»), el texto que escribes se envía a Claude, de Anthropic, para preparar la respuesta. La app no lo guarda. Lo que escribes en «Tengo la cabeza llena» tampoco se guarda: solo lo que tú decidas convertir en tarea.
+Los datos de tu ciclo nunca se envían a la IA.
+Tu guía sensorial se guarda en tu cuenta, protegida igual que el ciclo. Cuando pides ayuda en Regularme, a la IA solo se envía la lista de lo que te afecta y te ayuda, nunca tus notas.</p></details>
+      <details><summary>Instalar en el móvil</summary><p class="txt"><b>Android (Chrome):</b> abre la web, pulsa el menú ⋮ y elige «Instalar aplicación».
+<b>iPhone (Safari):</b> abre la web, pulsa Compartir y elige «Añadir a pantalla de inicio».</p></details>
+      <a id="apoya" href="https://buymeacoffee.com/atipicaapp?l=es" target="_blank" rel="noopener">Apoyar Atípica</a>
     </div>
-    <a class="apf" id="apoya" href="https://buymeacoffee.com/atipicaapp?l=es" target="_blank" rel="noopener"><span class="apf-t"><b>Apoyar Atípica</b><span>Gratis y sin anuncios. Se abre Buy Me a Coffee.</span></span><span class="apf-c" aria-hidden="true">›</span></a>
     
 
   </div>
@@ -731,7 +732,7 @@ document.getElementById('lform').addEventListener('submit',async e=>{
 });
 document.getElementById('acc-out').addEventListener('click',async()=>{
   try{await sb.auth.signOut()}catch{}
-  try{Object.keys(localStorage).filter(k=>k.startsWith('atipica.')&&!k.startsWith('atipica.invitada.')&&!k.startsWith('atipica.apoyo.')&&k!=='atipica.tema').forEach(k=>localStorage.removeItem(k))}catch{}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('atipica.')&&!k.startsWith('atipica.invitada.')&&!k.startsWith('atipica.apoyo.')&&k!=='atipica.tema'&&k!=='atipica.texto').forEach(k=>localStorage.removeItem(k))}catch{}
   location.reload();
 });
 const listOf=p=>{const m=String(p).match(/^data\/users\/[^/]+(?:\/lists\/(\w+))?$/);return m?(m[1]||'tareas'):null};
@@ -1689,6 +1690,17 @@ $('#h-go').onclick=()=>{
   box.querySelectorAll('input').forEach(i=>i.onchange=()=>poner(i.value));
   $('#tema-top').onclick=()=>poner(oscuro()?'light':'dark');
   mq.addEventListener&&mq.addEventListener('change',ico);ico();
+})();
+
+/* Tamaño del texto (se guarda solo en este dispositivo) */
+(()=>{
+  const OPC=[['n','Normal','1'],['g','Grande','1.15'],['mg','Muy grande','1.3']];
+  let cur='n';try{cur=localStorage.getItem('atipica.texto')||'n'}catch{}
+  const box=$('#texto');
+  box.innerHTML=OPC.map(([v,l])=>`<label class="chip"><input type="radio" name="texto" value="${v}"${v===cur?' checked':''}><span>${l}</span></label>`).join('');
+  box.querySelectorAll('input').forEach(i=>i.onchange=()=>{const o=OPC.find(x=>x[0]===i.value);const r=document.documentElement;
+    if(o[0]==='n')r.style.removeProperty('zoom');else r.style.zoom=o[2];
+    try{o[0]==='n'?localStorage.removeItem('atipica.texto'):localStorage.setItem('atipica.texto',o[0])}catch{}});
 })();
 
 /* Panel privado de la creadora: solo aparece si Supabase confirma que eres creadora */
